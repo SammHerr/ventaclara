@@ -29,6 +29,14 @@ android {
         }
     }
 
+    packaging {
+        resources {
+            // pdfbox-android trae Bouncy Castle (PDF cifrados); sus tablas de criptografía
+            // poscuántica (~7 MB) no se usan para leer catálogos.
+            excludes += "org/bouncycastle/pqc/**"
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

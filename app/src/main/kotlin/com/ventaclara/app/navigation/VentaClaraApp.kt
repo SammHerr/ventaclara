@@ -1,7 +1,6 @@
 package com.ventaclara.app.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material3.Icon
@@ -28,6 +27,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.ventaclara.app.R
 import com.ventaclara.app.feature.backup.BackupScreen
+import com.ventaclara.app.feature.catalog.CatalogCropScreen
+import com.ventaclara.app.feature.catalog.CatalogDetailScreen
+import com.ventaclara.app.feature.catalog.CatalogItemScreen
+import com.ventaclara.app.feature.catalog.CatalogScreen
 import com.ventaclara.app.feature.common.ComingSoonScreen
 import com.ventaclara.app.feature.home.HomeScreen
 import com.ventaclara.app.feature.inventory.InventoryScreen
@@ -165,15 +168,24 @@ fun VentaClaraApp(
                 )
             }
             composable<CatalogRoute> {
-                ComingSoonScreen(
-                    title = stringResource(R.string.nav_catalog),
-                    icon = Icons.Outlined.AutoStories,
-                    headline = stringResource(R.string.catalog_empty_title),
-                    body = stringResource(R.string.catalog_empty_body),
-                    phase = 4,
+                CatalogScreen(
                     onBack = navController::popBackStack,
+                    onOpenCatalog = { navController.navigate(CatalogDetailRoute(it)) { launchSingleTop = true } },
+                    onOpenItem = { navController.navigate(CatalogItemRoute(it)) },
                 )
             }
+            composable<CatalogDetailRoute> {
+                CatalogDetailScreen(onBack = navController::popBackStack, onOpenItem = { navController.navigate(CatalogItemRoute(it)) })
+            }
+            composable<CatalogItemRoute> {
+                CatalogItemScreen(
+                    onBack = navController::popBackStack,
+                    onAdjustPhoto = { navController.navigate(CatalogCropRoute(it)) },
+                    onAddToInventory = { navController.navigate(ProductEditorRoute(catalogItemId = it)) },
+                    onOpenProduct = { navController.navigate(ProductDetailRoute(it)) },
+                )
+            }
+            composable<CatalogCropRoute> { CatalogCropScreen(onBack = navController::popBackStack) }
             composable<OrdersRoute> {
                 ComingSoonScreen(
                     title = stringResource(R.string.orders_title),

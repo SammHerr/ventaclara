@@ -28,8 +28,6 @@
     <string name="coming_soon_phase">Próximamente · Fase %1$d</string>
 
     <!-- Secciones en construcción -->
-    <string name="catalog_empty_title">Tus catálogos digitales</string>
-    <string name="catalog_empty_body">Aquí podrás importar los catálogos PDF, buscar productos por código y armar pedidos.</string>
     <string name="sales_empty_title">Tus ventas</string>
     <string name="customers_empty_title">Tu libreta de clientas</string>
     <string name="inventory_title">Inventario</string>

@@ -4,9 +4,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versión del documento | 0.5 (Fase 3: respaldo y restauración) |
+| Versión del documento | 0.6 (Fase 4: importador de catálogos PDF) |
 | Fecha | 2026-12-18 |
-| Estado | **Fase 3 terminada:** respaldo cifrado con contraseña, restauración en otro teléfono, copias automáticas diarias y revisión de datos. 74 pruebas en verde. |
+| Estado | **Fase 4 terminada:** importación de catálogos PDF en el teléfono (146 de 146 productos NICE con código y precio, foto recortada), revisión, ajuste de foto, búsqueda y alta al inventario. 90 pruebas en verde. |
 | Plataforma inicial | Android (teléfonos y tabletas) |
 | Marca inicial | NICE (joyería y accesorios, México) |
 
@@ -188,14 +188,14 @@ Prioridad: **M** = MVP, **P** = posterior.
 ### RF-CAT Catálogos digitales
 | ID | Requerimiento | Prio |
 |---|---|---|
-| CAT-01 | Importar PDF desde el teléfono (archivo, WhatsApp, descargas) | M |
-| CAT-02 | Extraer código, precio, medida/tipo, línea, foto, página, edición, marca | M |
-| CAT-03 | Revisión de lo extraído: confirmar, corregir, ajustar recorte de foto, descartar | M |
-| CAT-04 | Lista de catálogos importados y sus ediciones | M |
-| CAT-05 | Buscar por código, nombre o categoría; ver por página | M |
-| CAT-06 | Seleccionar varios productos con cantidades → inventario o pedido | M |
-| CAT-07 | Evitar duplicados al reimportar; detectar productos repetidos de ediciones anteriores y cambios de precio | M |
-| CAT-08 | Ver la página original del PDF de un producto | M |
+| CAT-01 | Importar PDF desde el teléfono (archivo, WhatsApp, descargas) | M ✅ |
+| CAT-02 | Extraer código, precio, medida/tipo, línea, foto, página, edición, marca | M ✅ |
+| CAT-03 | Revisión de lo extraído: confirmar, corregir, ajustar recorte de foto, descartar | M ✅ |
+| CAT-04 | Lista de catálogos importados y sus ediciones | M ✅ |
+| CAT-05 | Buscar por código, nombre o categoría; ver por página | M ✅ |
+| CAT-06 | Seleccionar varios productos con cantidades → inventario o pedido | M (parcial: de uno en uno al inventario; la selección múltiple llega con Pedidos, Fase 5) |
+| CAT-07 | Evitar duplicados al reimportar; detectar productos repetidos de ediciones anteriores y cambios de precio | M ✅ |
+| CAT-08 | Ver la página original del PDF de un producto | M ✅ |
 | CAT-09 | Formatos de otras marcas mediante perfiles de extracción | P |
 
 ### RF-PED Pedidos *(audio + requerimiento escrito)*
@@ -341,7 +341,9 @@ Todas viven en [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
 | ExifInterface | 1.4.2 | Fase 1: corregir la rotación de fotos de cámara |
 | Pruebas | JUnit 6.1.3 (dominio), JUnit 4 + Robolectric 4.18.1 (Android), Truth 1.4.5, Hilt testing 2.61 | Hilt testing desde Fase 1 (UI de punta a punta con base de datos en memoria) |
 
-Se agregarán cuando su fase lo requiera (no antes, para no cargar dependencias sin uso): PdfBox-Android, WorkManager, Vico, BiometricPrompt.
+| pdfbox-android | 2.0.27.0 | Fase 4: texto con coordenadas del PDF (ADR-035). En pruebas de computadora se usa Apache PDFBox 2.0.37, misma API (por eso lint avisa de PDFBox 3: es intencional) |
+
+Se agregarán cuando su fase lo requiera (no antes, para no cargar dependencias sin uso): Vico, BiometricPrompt.
 
 ## 9. Arquitectura
 
@@ -437,9 +439,8 @@ erDiagram
 |---|---|---|
 | `brand` | id, name, code_pattern, default_rule_id | NICE es una fila, no código |
 | `category` | id, name, parent_id | Árbol: Joyería › Collares… |
-| `catalog_edition` | id, brand_id, edition_code (`1026`), title, collection (`MEN`), file_hash, page_count, imported_at, status | `file_hash` evita reimportar el mismo PDF |
-| `catalog_page` | id, edition_id, number, legal_notes, render_path | Notas legales de la página |
-| `catalog_item` | id, edition_id, page_id, brand_code (`1026032L`), public_price, attributes_json (medida, tipo, línea), tone_may_vary, inferred_category_id, image_path, image_bbox, confidence, review_status, raw_text | Lo extraído del PDF. Lo inferido se marca como tal |
+| `catalog` | id, brand_id, edition (`1026`), title, file_name, sha256 (único), page_count, page_width/height, parser_id, pdf_path, imported_at | ✅ v4. `sha256` evita reimportar el mismo PDF; el PDF se guarda en la app para ver páginas y recortar |
+| `catalog_item` | id, catalog_id, brand_id, code (`1026032L`), name, page, tone_may_vary, material, attributes, options (`6\|7\|8`), public_price_cents, previous_price_cents, category (sugerida), notes (textos legales), label_* y crop_* (recuadros en puntos de la página), photo_path, photo_confidence, status (PENDING/ACCEPTED/DISCARDED), edited, search_text | ✅ v4. Lo inferido se marca como sugerido; `edited` protege las correcciones de la vendedora. Las notas legales se guardan por producto en vez de una tabla `catalog_page` |
 | `product` | id, brand_id, category_id, name, brand_code (nullable), description, default_public_price, default_sale_price, photo_path, notes, archived_at | Producto propio de la vendedora |
 | `product_variant` | id, product_id, label (`Talla 7`, `Única`), sku, cost_price, sale_price_override, stock_cached, min_stock | Existencias por variante; todo producto tiene al menos "Única" |
 | `inventory_movement` | id, variant_id, type (INICIAL, ENTRADA_PEDIDO, ENTRADA_MANUAL, VENTA, DEVOLUCION, AJUSTE, CANCELACION), qty (+/-), unit_cost, ref_type, ref_id, reason, occurred_at | Ledger |
@@ -488,14 +489,18 @@ ventaclara/
 │           ├── customers/            ✅ lista, cuenta de la clienta, alta/edición
 │           ├── sales/                ✅ ventas, nueva venta, detalle, hoja de abono
 │           ├── backup/               ✅ crear/restaurar respaldo, copias automáticas, revisar datos
-│           └── catalog/ orders/ reports/   ⏳
+│           ├── catalog/              ✅ importar PDF, revisión, ficha, ajuste de foto, búsqueda
+│           └── orders/ reports/      ⏳
 ├── core/
 │   ├── domain/                       ✅ Kotlin puro: Money, precios/descuentos, productos, inventario, interfaces de repositorio
-│   ├── data/                         ✅ Room v3 (catálogo, inventario, clientas, ventas, abonos), fotos, repositorios, Hilt
+│   ├── data/                         ✅ Room v4 (inventario, clientas, ventas, abonos, catálogos importados), fotos, repositorios, Hilt
 │   │   ├── backup/                   ✅ BackupManager, cifrado (BackupCrypto), exportación genérica de tablas (DatabaseSnapshot)
+│   │   ├── catalog/                  ✅ lector de PDF de Android, CatalogImporter, CatalogRepositoryImpl
 │   │   └── schemas/                  ✅ esquemas de la base por versión
 │   └── designsystem/                 ✅ paleta, tipografía, formas, componentes
-└── catalog-import/                   ⏳ Fase 4: motor de importación de PDF
+└── catalog-import/                   ✅ motor de importación (Kotlin puro): renglones, etiquetas NICE, atributos, fotos
+    ├── src/test/                     ✅ pruebas sintéticas + golden con los PDF reales
+    └── testdata/                     catálogos reales para las pruebas golden (no se suben a Git)
 ```
 
 Las funcionalidades empiezan como paquetes dentro de `app`; se separan en módulos propios solo cuando el tiempo de compilación o el tamaño lo justifique.
@@ -505,8 +510,8 @@ Las funcionalidades empiezan como paquetes dentro de `app`; se separan en módul
 ### 12.1 Inicio (tablero)
 Tarjetas grandes: **Por cobrar**, **Vendido este mes**, **Ganancia del mes**, **Agotados / por agotarse**, **Pedido en curso**. Botones rápidos: *Nueva venta*, *Registrar abono*, *Buscar*.
 
-### 12.2 Catálogos
-Lista de ediciones (portada, fecha, número de productos, pendientes de revisión) → vista por páginas o cuadrícula → ficha del artículo con foto, código, medida, precio y página → acciones *Agregar a inventario* / *Agregar a pedido* / *Vender*. Selección múltiple con cantidades.
+### 12.2 Catálogos ✅ (Fase 4)
+*Más › Catálogos*: importar PDF, buscar en todos los catálogos por código o nombre, lista de ediciones (productos, páginas, pendientes de revisión) → cuadrícula de revisión con filtros (por revisar, aceptados, todos, descartados) y "Aceptar N listos" → ficha del producto (foto, página, opciones, aviso de cambio de precio; nombre, categoría, precio y detalles editables) → *Ajustar foto* sobre la página original y *Agregar a mi inventario* (abre el alta de producto ya llenada). *Agregar a pedido* y la selección múltiple llegan con Pedidos (Fase 5).
 
 ### 12.3 Productos e inventario ✅ (Fase 1)
 - **Inventario:** bloques de resumen (valor al costo, por agotarse, agotados), búsqueda por nombre o código sin importar acentos, filtros *Todos / Por agotarse / Agotados*, tarjetas con foto, precio y estado.
@@ -653,13 +658,34 @@ interface CatalogParser {
 ```
 
 - Cada marca aporta un **perfil** (expresiones regulares, palabras clave, reglas de categoría) y, si hace falta, su propio parser.
-- El motor (`catalog-import/engine`) es Kotlin puro: recibe un modelo abstracto (páginas, palabras con coordenadas, imágenes renderizadas) y no sabe de Android.
+- El motor (`catalog-import`) es Kotlin puro: recibe un modelo abstracto (páginas, palabras con coordenadas, imágenes renderizadas) y no sabe de Android.
 - Formatos futuros previstos: PDF sin texto (OCR en el teléfono con ML Kit), hojas de Excel/CSV de precios, captura manual asistida.
 - Se guardan PDF de ejemplo como **pruebas de regresión**: cada parser debe seguir extrayendo los mismos 91 y 55 productos.
 
 ### 14.5 Dónde corre
 
-En el teléfono, en un `Worker` de WorkManager con notificación de progreso, página por página para no agotar memoria con el PDF de 28 MB. Las páginas se renderizan a resolución moderada y las fotos se guardan como WebP (~30-60 KB).
+En el teléfono, sin internet. La importación corre en un alcance de la aplicación (no de la pantalla): la vendedora puede salir de *Catálogos* y el avance ("Recortando fotos: página 5 de 16") sigue al volver (ADR-036). Se procesa página por página: el PDF se abre con memoria temporal en disco y solo hay una página renderizada a la vez (2 px por punto ≈ 144 ppp). Las fotos se guardan como JPEG de máx. 900 px.
+
+### 14.6 Implementación y resultados (Fase 4)
+
+| Paso | Implementación |
+|---|---|
+| Lectura | `pdfbox-android` entrega cada carácter con posición y tamaño; `PdfRenderer` del sistema dibuja la página (ADR-035) |
+| Renglones | `LineBuilder` une caracteres por cercanía, tolerando interletrado negativo y versalitas ("D" grande + "IAMONICE" chico) |
+| Etiquetas | `NiceCatalogParser`: un renglón que es código abre la etiqueta; se baja por renglones centrados (±35 pt, huecos ≤ 4.5 pt) hasta el precio |
+| Atributos | `AttributeRules`: tallas (`6 al 10` → 6, 7, 8, 9, 10; `6/7, 8/9`), varias medidas → opciones para variantes; categoría solo cuando la regla es clara ("Ajustable" o "Medida Única" quedan sin categoría) |
+| Edición y título | Del nombre del archivo o del prefijo más común de los códigos: "NICE 1026 (octubre 2026)", "NICE 1126 MEN (noviembre 2026)" |
+| Fotos | `PhotoLocator`: píxeles saturados o más oscuros que su entorno, sin texto ni bandera; regiones conectadas; descarta fotos de ambiente (enormes o grandes y sólidas); cada región va a la etiqueta más cercana y, si dos etiquetas quedan a distancia parecida, la foto se marca "Revisar" |
+| Guardado | Huella SHA-256, una transacción, precio anterior del mismo código (otra edición) y correcciones previas de la vendedora conservadas |
+
+**Resultados con los catálogos reales** (pruebas golden, `catalog-import/testdata/`):
+
+| Catálogo | Productos | Con precio | Atributos como el análisis | Con foto | Foto segura |
+|---|---|---|---|---|---|
+| 1026 | 91 / 91 | 91 (el prototipo: 87) | ✅ | 143 de 146 en total | 97 de 146 (66 %) |
+| 1126 MEN | 55 / 55 | 55 | ✅ | | |
+
+Las fotos "seguras" suelen quedar bien; las dudosas y las 3 sin foto (piezas blancas o plateadas sobre fondo claro, collares cruzados) se corrigen en segundos con *Ajustar foto*. Esta es la parte que más mejorará con el uso real.
 
 ## 15. Precios, descuentos y ganancias
 
@@ -907,13 +933,13 @@ Importancia/Utilidad: Alta, Media, Baja. Complejidad: Baja, Media, Alta.
 | Unitarias de dominio | JUnit 5, Kotest/Truth | Money y redondeo, distribución de abonos, saldos, reglas de precio, máquina de estados de pedidos |
 | Propiedades | Kotest property testing | "La suma de asignaciones = monto del abono" para miles de casos aleatorios |
 | Base de datos | Room in-memory, MigrationTestHelper | DAOs, transacciones, restricciones, migraciones entre todas las versiones |
-| Extractor | Pruebas *golden* con los PDF reales | 91 y 55 productos con código, precio y medida exactos; regresión al cambiar el parser |
+| Extractor | Pruebas *golden* con los PDF reales | ✅ 91 y 55 productos con código, precio y atributos exactos contra la lista revisada; ≥ 95 % con foto; hojas de revisión visual en `catalog-import/build/photo-review/`. Se omiten si los PDF no están en `testdata/` |
 | ViewModels | Turbine, coroutines-test | Estados de pantalla |
-| UI | Compose UI Test, Robolectric; capturas con Roborazzi | Flujos críticos: venta, abono, recepción de pedido |
+| UI | Compose UI Test, Robolectric; capturas con Roborazzi | Flujos críticos: venta, abono, respaldo, producto del catálogo → inventario; recepción de pedido (Fase 5) |
 | Respaldo | Robolectric (`BackupTest`) | ✅ Respaldar → modificar → restaurar = mismos datos y fotos; contraseña equivocada, archivo alterado, tablas completas |
 | Manuales | Lista de verificación en teléfono de gama baja | Rendimiento, accesibilidad, TalkBack |
 
-Meta de cobertura: ≥ 80 % en `core/domain` y `catalog-import/engine`.
+Meta de cobertura: ≥ 80 % en `core/domain` y `catalog-import`.
 
 ## 23. Plan de implementación por fases y MVP
 
@@ -1000,7 +1026,8 @@ python tools/catalog-prototype/extract.py CATALOGO.pdf carpeta_salida 3,4,5
 | **Fase 1: productos e inventario** | ✅ **Terminada** (2026-12-18) |
 | **Fase 2: clientas, ventas y abonos** | ✅ **Terminada** (2026-12-18) |
 | **Fase 3: respaldo y restauración** | ✅ **Terminada** (2026-12-18) |
-| Fase 4: importador de catálogos PDF | ⏳ Siguiente |
+| **Fase 4: importador de catálogos PDF** | ✅ **Terminada** (2026-12-18) |
+| Fase 5: pedidos | ⏳ Siguiente |
 
 ### Funcionalidades implementadas (Fase 0)
 
@@ -1054,8 +1081,29 @@ python tools/catalog-prototype/extract.py CATALOGO.pdf carpeta_salida 3,4,5
 |---|---|---|
 | ![Respaldo](docs/screenshots/backup.jpg) | ![Respaldo letra grande](docs/screenshots/backup_big.jpg) | ![Aviso](docs/screenshots/home_backup.jpg) |
 
+### Funcionalidades implementadas (Fase 4)
+
+- **Importar catálogo PDF** desde WhatsApp, Descargas o Drive, en el teléfono y sin internet, con avance por página; el mismo PDF no se importa dos veces.
+- **Extracción** de código, precio, material (DIAMONICE®), medidas, tallas, "el tono puede variar", textos legales, edición y título; categoría sugerida solo cuando es clara; nombre provisional sin inventar ("Aretes 1026032L").
+- **Foto recortada** de cada producto, marcada como segura o "Revisar".
+- **Revisión** con semáforo (verde listo, durazno revisar, rosa sin precio), filtros, búsqueda y "Aceptar N listos"; corregir nombre, categoría, precio y detalles; descartar.
+- **Ajustar foto** arrastrando el recuadro sobre la página original.
+- **Nueva edición:** detecta cambio de precio del mismo código ("Antes $849") y conserva los nombres y categorías que la vendedora ya corrigió.
+- **Buscar en todos los catálogos** por código o nombre, sin acentos.
+- **Agregar a mi inventario:** abre el alta del producto con código, nombre, categoría, precio, costo sugerido con tu descuento NICE, foto y tallas como variantes; la ficha luego muestra "En tu inventario".
+- **Base de datos v4** con migración automática desde v3 probada. Los catálogos no entran al respaldo (se recuperan importando el PDF otra vez, ADR-037).
+- **90 pruebas automáticas en verde** (+16): motor con datos sintéticos (6), golden con los 2 catálogos reales (3), importación y repositorio en Android incluyendo el lector real con el PDF 1026 (5), migración v3→v4 (1) y UI de punta a punta (corregir un producto del catálogo y agregarlo al inventario). Lint sin errores. APK de tienda: 4.8 MB.
+
+| Catálogos | Revisión | Revisión, letra ×2 |
+|---|---|---|
+| ![Catálogos](docs/screenshots/catalogs.jpg) | ![Revisión](docs/screenshots/catalog_review.jpg) | ![Revisión letra grande](docs/screenshots/catalog_review_big.jpg) |
+
+| Ficha del producto | Ajustar foto |
+|---|---|
+| ![Ficha](docs/screenshots/catalog_item.jpg) | ![Ajustar foto](docs/screenshots/catalog_crop.jpg) |
+
 ### Funcionalidades pendientes
-Desde la Fase 4 (importador de catálogos PDF), según el plan de la sección 23. De la Fase 3 quedan para después: respaldo automático a Google Drive (RES-04) y bloqueo con huella o PIN. De la Fase 2 quedan para después: cambiar la fecha de una venta (hoy se registra con la fecha actual), editar a mano el reparto de un abono, devolver solo algunas piezas de una línea con cantidad mayor a 1, saldo a favor de la clienta y el aviso de abono repetido en menos de 2 minutos.
+Desde la Fase 5 (pedidos), según el plan de la sección 23. De la Fase 4 quedan para después: seleccionar varios productos del catálogo a la vez (llega con Pedidos), perfiles para otras marcas (CAT-09) y catálogos escaneados (OCR). De la Fase 3: respaldo automático a Google Drive (RES-04) y bloqueo con huella o PIN. De la Fase 2 quedan para después: cambiar la fecha de una venta (hoy se registra con la fecha actual), editar a mano el reparto de un abono, devolver solo algunas piezas de una línea con cantidad mayor a 1, saldo a favor de la clienta y el aviso de abono repetido en menos de 2 minutos.
 
 ## 26. Limitaciones conocidas e información pendiente
 
@@ -1070,7 +1118,8 @@ Desde la Fase 4 (importador de catálogos PDF), según el plan de la sección 23
 
 **Limitaciones técnicas conocidas:**
 
-- El recorte automático de fotos no será perfecto en páginas con fotos de ambiente o piezas superpuestas; se compensa con ajuste manual.
+- El recorte automático de fotos acierta con seguridad en 2 de cada 3 productos; falla más con piezas blancas o plateadas sobre fondo claro, collares que se cruzan y piezas junto a fotos de ambiente. Se compensa con *Ajustar foto*.
+- La primera importación de un catálogo grande (30 MB) puede tardar uno o dos minutos en teléfonos de gama baja (no medido aún en un teléfono real).
 - Si NICE cambia el diseño de sus catálogos, el parser puede requerir actualización (las pruebas *golden* lo detectarán).
 - Catálogos escaneados (solo imagen) requerirán OCR (no incluido en MVP).
 - Los catálogos son material con derechos de NICE: la app los procesa solo para uso personal de la vendedora; no se redistribuyen.
@@ -1079,9 +1128,9 @@ Desde la Fase 4 (importador de catálogos PDF), según el plan de la sección 23
 ## 27. Próximos pasos
 
 1. **Crear el repositorio privado `ventaclara` en GitHub** y conectarlo al proyecto para subir el historial.
-2. Probar las Fases 1 a 3 en el teléfono con productos y clientas reales ([docs/COMO_EJECUTAR.md](docs/COMO_EJECUTAR.md)); hacer un respaldo y restaurarlo en otro teléfono o emulador.
-3. Resolver las preguntas de la sección 26 (sufijo `L`, tallas).
-4. **Fase 4:** importador de catálogos PDF (códigos, precios, medidas y fotos recortadas) con revisión antes de guardar.
+2. Probar las Fases 1 a 4 en el teléfono con datos reales ([docs/COMO_EJECUTAR.md](docs/COMO_EJECUTAR.md)): importar los dos catálogos NICE, revisar las fotos y medir cuánto tarda.
+3. Resolver las preguntas de la sección 26 (sufijo `L`, tallas, proceso de pedido).
+4. **Fase 5:** pedidos armados desde el catálogo (selección múltiple con cantidades y clienta), envío por WhatsApp y recepción que alimenta el inventario.
 
 ## 28. Registro de decisiones (ADR)
 
@@ -1121,3 +1170,8 @@ Desde la Fase 4 (importador de catálogos PDF), según el plan de la sección 23
 | 032 | Copia diaria al abrir la app (si pasaron 20 h) en lugar de WorkManager | La vendedora abre la app a diario; evita una dependencia y tareas en segundo plano que algunos fabricantes matan. Si la app no se abre, tampoco hubo cambios que respaldar |
 | 033 | Restaurar **reemplaza todo** (no mezcla), con copia previa automática | Mezclar dos historiales de dinero e inventario produciría saldos incorrectos; la copia previa permite deshacer |
 | 034 | Se rechazan respaldos de un esquema más nuevo | Un esquema viejo no puede interpretar columnas nuevas sin perder datos; el mensaje pide actualizar la app |
+| 035 | Texto del PDF con `pdfbox-android` (Apache 2.0) y dibujo con `PdfRenderer` del sistema | Android no da texto con coordenadas antes de la API 35; MuPDF es AGPL. PdfRenderer es nativo y rápido. Se excluyen las tablas poscuánticas de Bouncy Castle (~7 MB) y R8 deja el APK de tienda en 4.8 MB |
+| 036 | Importación en un alcance de la aplicación en lugar de WorkManager | Es una tarea que la vendedora inicia y espera (1-2 min); sigue aunque cambie de pantalla. Si Android cierra la app, se vuelve a importar el mismo PDF sin duplicados. Se reconsidera si las pruebas en teléfono muestran cierres frecuentes |
+| 037 | Catálogos fuera del respaldo | El PDF y sus fotos pesan decenas de MB y se recuperan importando el PDF otra vez; los productos que pasaron al inventario sí se respaldan con su foto |
+| 038 | Motor del importador como módulo Kotlin puro (`catalog-import`) con pruebas golden opcionales | Se prueba en segundos en la computadora con los PDF reales; los PDF (material de NICE) no se suben al repositorio y las pruebas se omiten si faltan |
+| 039 | Foto dudosa se marca "Revisar" en lugar de adivinar | Mejor pedir una revisión de segundos que mostrar a una clienta la pieza equivocada |

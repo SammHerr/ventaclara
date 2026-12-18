@@ -30,7 +30,29 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import com.ventaclara.core.data.catalog.AndroidPdfReaderFactory
+import com.ventaclara.core.data.catalog.CatalogRepositoryImpl
+import com.ventaclara.core.data.catalog.PdfReaderFactory
+import com.ventaclara.core.domain.catalog.CatalogRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import javax.inject.Qualifier
 import javax.inject.Singleton
+
+/** Alcance de la aplicación para trabajos que deben seguir aunque se cierre la pantalla. */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class ApplicationScope
+
+@Module
+@InstallIn(SingletonComponent::class)
+object CoroutinesModule {
+    @Provides
+    @Singleton
+    @ApplicationScope
+    fun applicationScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+}
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -69,4 +91,6 @@ abstract class RepositoryModule {
     @Binds @Singleton abstract fun inventory(impl: InventoryRepositoryImpl): InventoryRepository
     @Binds @Singleton abstract fun customers(impl: CustomerRepositoryImpl): CustomerRepository
     @Binds @Singleton abstract fun sales(impl: SalesRepositoryImpl): SalesRepository
+    @Binds @Singleton abstract fun catalogs(impl: CatalogRepositoryImpl): CatalogRepository
+    @Binds abstract fun pdfReaders(impl: AndroidPdfReaderFactory): PdfReaderFactory
 }

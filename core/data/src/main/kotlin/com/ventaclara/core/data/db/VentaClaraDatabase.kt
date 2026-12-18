@@ -16,7 +16,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  *
  * Historial: v1 (Fase 0) marcas · v2 (Fase 1) categorías, niveles de descuento,
  * productos, variantes y movimientos de inventario · v3 (Fase 2) clientas, ventas,
- * líneas de venta, pagos y asignaciones de pago.
+ * líneas de venta, pagos y asignaciones de pago · v4 (Fase 4) catálogos importados
+ * y sus productos detectados.
  */
 @Database(
     entities = [
@@ -32,12 +33,15 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         SaleLineEntity::class,
         PaymentEntity::class,
         PaymentAllocationEntity::class,
+        CatalogEntity::class,
+        CatalogItemEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = VentaClaraDatabase.Migration1To2::class),
         AutoMigration(from = 2, to = 3),
+        AutoMigration(from = 3, to = 4),
     ],
 )
 abstract class VentaClaraDatabase : RoomDatabase() {
@@ -50,6 +54,7 @@ abstract class VentaClaraDatabase : RoomDatabase() {
     abstract fun customerDao(): CustomerDao
     abstract fun saleDao(): SaleDao
     abstract fun paymentDao(): PaymentDao
+    abstract fun catalogDao(): CatalogDao
 
     /** Al pasar de v1 a v2 se cargan los niveles de NICE y las categorías base. */
     class Migration1To2 : AutoMigrationSpec {

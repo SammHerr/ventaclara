@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos de la Fase 4: importador de catálogos PDF. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="catalog_more_subtitle">Importa el PDF de tu catálogo y busca productos por código.</string>
+    <string name="catalog_import_title">Importar catálogo</string>
+    <string name="catalog_import_body">Elige el PDF del catálogo (de WhatsApp, Descargas o Drive). La app reconoce códigos, precios y medidas y recorta la foto de cada producto.</string>
+    <string name="catalog_import_action">Elegir PDF</string>
+    <string name="catalog_import_reading">Leyendo %1$s…</string>
+    <string name="catalog_import_photos">Recortando fotos: página %1$d de %2$d</string>
+    <string name="catalog_import_keep">Puedes seguir usando la app mientras termina.</string>
+    <plurals name="catalog_import_done">
+        <item quantity="one">Se encontró %d producto. Revísalo antes de usarlo.</item>
+        <item quantity="other">Se encontraron %d productos. Revísalos antes de usarlos.</item>
+    </plurals>
+    <string name="catalog_import_already">Ese catálogo ya estaba importado.</string>
+    <string name="catalog_import_review">Revisar</string>
+    <string name="catalog_import_not_pdf">El archivo no es un PDF o está dañado.</string>
+    <string name="catalog_import_no_products">No se reconocieron productos en este PDF. Por ahora la app lee catálogos NICE con texto (no escaneados).</string>
+    <string name="catalog_import_failed">No se pudo importar: %1$s</string>
+    <string name="catalog_search_hint">Buscar en catálogos por código o nombre</string>
+    <string name="catalog_search_empty">No hay productos que coincidan.</string>
+    <string name="catalog_list_title">Mis catálogos</string>
+    <string name="catalog_list_empty">Aún no has importado catálogos.</string>
+    <plurals name="catalog_pages">
+        <item quantity="one">%d página</item>
+        <item quantity="other">%d páginas</item>
+    </plurals>
+    <plurals name="catalog_items">
+        <item quantity="one">%d producto</item>
+        <item quantity="other">%d productos</item>
+    </plurals>
+    <plurals name="catalog_pending">
+        <item quantity="one">%d por revisar</item>
+        <item quantity="other">%d por revisar</item>
+    </plurals>
+    <string name="catalog_all_reviewed">Todo revisado</string>
+    <string name="catalog_delete">Borrar catálogo</string>
+    <string name="catalog_delete_title">¿Borrar este catálogo?</string>
+    <string name="catalog_delete_body">Se borran el PDF, las fotos recortadas y lo que corregiste en él. Tu inventario no cambia.</string>
+    <string name="action_delete">Borrar</string>
+    <string name="catalog_more_options">Más opciones</string>
+
+    <string name="catalog_filter_pending">Por revisar</string>
+    <string name="catalog_filter_accepted">Aceptados</string>
+    <string name="catalog_filter_all">Todos</string>
+    <string name="catalog_filter_discarded">Descartados</string>
+    <string name="catalog_items_search">Buscar en este catálogo</string>
+    <plurals name="catalog_accept_ready">
+        <item quantity="one">Aceptar %d listo</item>
+        <item quantity="other">Aceptar %d listos</item>
+    </plurals>
+    <plurals name="catalog_accepted_count">
+        <item quantity="one">Se aceptó %d producto.</item>
+        <item quantity="other">Se aceptaron %d productos.</item>
+    </plurals>
+    <string name="catalog_review_ready">Listo</string>
+    <string name="catalog_review_check">Revisar</string>
+    <string name="catalog_review_missing">Sin precio</string>
+    <string name="catalog_status_accepted">Aceptado</string>
+    <string name="catalog_status_discarded">Descartado</string>
+    <string name="catalog_review_help">Verde: código, precio y foto listos. Durazno: revisa la foto o la categoría. Rosa: falta el precio.</string>
+    <string name="catalog_in_inventory">En tu inventario</string>
+    <string name="catalog_price_changed">Antes %1$s</string>
+    <string name="catalog_items_empty">No hay productos en esta vista.</string>
+
+    <string name="catalog_item_title">Producto del catálogo</string>
+    <string name="catalog_item_page">%1$s · página %2$d</string>
+    <string name="catalog_item_photo_low">La foto puede incluir otra pieza. Revísala y ajústala si hace falta.</string>
+    <string name="catalog_item_photo_none">No se encontró la foto. Márcala en la página.</string>
+    <string name="catalog_item_tone">El tono del color de las piedras o perlas puede variar.</string>
+    <string name="catalog_item_options">Opciones: %1$s</string>
+    <string name="catalog_item_name">Nombre</string>
+    <string name="catalog_item_name_help">El catálogo no trae nombres: ponle uno que tus clientas reconozcan.</string>
+    <string name="catalog_item_category">Categoría</string>
+    <string name="catalog_item_no_category">Sin categoría</string>
+    <string name="catalog_item_price">Precio público</string>
+    <string name="catalog_item_attributes">Medida y detalles</string>
+    <string name="catalog_item_save">Guardar cambios</string>
+    <string name="catalog_item_saved">Cambios guardados.</string>
+    <string name="catalog_item_accept">Aceptar</string>
+    <string name="catalog_item_discard">Descartar</string>
+    <string name="catalog_item_restore">Volver a revisar</string>
+    <string name="catalog_item_adjust_photo">Ajustar foto</string>
+    <string name="catalog_item_add_inventory">Agregar a mi inventario</string>
+    <string name="catalog_item_open_inventory">Ver en mi inventario</string>
+
+    <string name="crop_title">Ajustar foto</string>
+    <string name="crop_help">Arrastra las esquinas del recuadro para encerrar la pieza, o arrastra el centro para moverlo.</string>
+    <string name="crop_save">Usar este recorte</string>
+    <string name="crop_loading">Preparando la página…</string>
+    <string name="crop_error">No se pudo abrir la página del PDF.</string>
+    <string name="crop_area">Recuadro de la foto</string>
+</resources>

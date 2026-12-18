@@ -181,7 +181,9 @@ class BackupTest {
         val field = Class.forName("com.ventaclara.core.data.backup.DatabaseSnapshot").getDeclaredField("TABLES").apply { isAccessible = true }
         @Suppress("UNCHECKED_CAST")
         val listed = field.get(null) as List<String>
-        assertThat(listed).containsExactlyElementsIn(tables)
+        val excluded = Class.forName("com.ventaclara.core.data.backup.DatabaseSnapshot").getDeclaredField("EXCLUDED")
+            .apply { isAccessible = true }.get(null) as List<String>
+        assertThat(listed + excluded).containsExactlyElementsIn(tables)
     }
 
     @Test

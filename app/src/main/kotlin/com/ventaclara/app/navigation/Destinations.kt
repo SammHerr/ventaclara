@@ -29,8 +29,11 @@ import kotlinx.serialization.Serializable
 @Serializable data object BackupRoute
 @Serializable data object SettingsRoute
 @Serializable data class ProductDetailRoute(val productId: String)
-/** `productId` nulo = producto nuevo. */
-@Serializable data class ProductEditorRoute(val productId: String? = null)
+/** `productId` nulo = producto nuevo; `catalogItemId` lo llena con un producto del catálogo. */
+@Serializable data class ProductEditorRoute(val productId: String? = null, val catalogItemId: String? = null)
+@Serializable data class CatalogDetailRoute(val catalogId: String)
+@Serializable data class CatalogItemRoute(val itemId: String)
+@Serializable data class CatalogCropRoute(val itemId: String)
 @Serializable data class CustomerDetailRoute(val customerId: String)
 /** `customerId` nulo = clienta nueva. */
 @Serializable data class CustomerEditorRoute(val customerId: String? = null)

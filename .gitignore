@@ -12,3 +12,6 @@ build/
 *.aab
 *.keystore
 *.jks
+
+# Catálogos reales para pruebas golden (material con derechos de NICE: no se suben)
+catalog-import/testdata/*.pdf

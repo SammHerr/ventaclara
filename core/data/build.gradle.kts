@@ -33,6 +33,8 @@ room {
 
 dependencies {
     api(project(":core:domain"))
+    implementation(project(":catalog-import"))
+    implementation(libs.pdfbox.android)
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)

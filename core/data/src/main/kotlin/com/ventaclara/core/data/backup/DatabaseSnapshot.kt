@@ -32,6 +32,13 @@ internal object DatabaseSnapshot {
         "customer", "sale", "sale_line", "payment", "payment_allocation",
     )
 
+    /**
+     * Tablas que no entran al respaldo: los catálogos importados se recuperan
+     * volviendo a importar el PDF, y sus fotos y el PDF pesarían decenas de MB
+     * (ADR-037). Restaurar no las toca.
+     */
+    val EXCLUDED = listOf("catalog", "catalog_item")
+
     fun export(db: SupportSQLiteDatabase): JsonObject = JsonObject(
         TABLES.associateWith { table ->
             db.query("SELECT * FROM `$table`").use { cursor -> JsonArray(cursor.rows()) }

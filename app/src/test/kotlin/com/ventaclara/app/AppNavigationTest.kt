@@ -12,6 +12,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextClearance
+import com.ventaclara.core.data.db.CatalogEntity
+import com.ventaclara.core.data.db.CatalogItemEntity
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.unit.Density
@@ -53,6 +56,7 @@ class AppNavigationTest {
 
     @Inject lateinit var products: ProductRepository
     @Inject lateinit var customers: CustomerRepository
+    @Inject lateinit var db: VentaClaraDatabase
 
     @Before
     fun setUp() {
@@ -96,7 +100,8 @@ class AppNavigationTest {
         waitForText("Tu inventario está vacío")
         compose.onNodeWithText("Más").performClick()
         compose.onNodeWithText("Catálogos").performClick()
-        compose.onNodeWithText("Próximamente · Fase 4").assertIsDisplayed()
+        waitForText("Importar catálogo")
+        compose.onNodeWithText("Elegir PDF").assertIsDisplayed()
     }
 
     @Test
@@ -177,5 +182,47 @@ class AppNavigationTest {
         compose.onNodeWithText("Revisar").performScrollTo().performClick()
         waitForText("Todo cuadra. No se encontraron problemas.")
         compose.onNodeWithText("Elegir archivo").performScrollTo().assertIsDisplayed()
+    }
+
+    /** Catálogo ya importado (la lectura del PDF se prueba en core:data): revisar, corregir y pasar al inventario. */
+    @Test
+    fun `producto del catalogo se corrige y se agrega al inventario`() {
+        runBlocking {
+            val dao = db.catalogDao()
+            dao.insertCatalog(
+                CatalogEntity(
+                    "cat1", VentaClaraDatabase.NICE_BRAND_ID, "1026", "NICE 1026 (octubre 2026)", "CAT_NICE_1026.pdf", "sha",
+                    32, 481.9f, 623.6f, "nice.labels.v1", "catalogs/cat1.pdf", 1L,
+                ),
+            )
+            dao.insertItems(
+                listOf(
+                    CatalogItemEntity(
+                        "it1", "cat1", VentaClaraDatabase.NICE_BRAND_ID, "1026032L", "Aretes 1026032L", 3, false, null, "Poste", "",
+                        31900, null, "Aretes", "", 0f, 0f, 1f, 1f, null, null, null, null, null, "NONE", "PENDING", false,
+                        "1026032l aretes 1026032l poste aretes", 1L,
+                    ),
+                ),
+            )
+        }
+        launch(fontScale = 1f)
+        compose.onNodeWithText("Más").performClick()
+        compose.onNodeWithText("Catálogos").performClick()
+        waitForText("NICE 1026 (octubre 2026)")
+        compose.onNodeWithText("NICE 1026 (octubre 2026)").performClick()
+        waitForText("1026032L")
+        compose.onAllNodesWithText("1026032L", useUnmergedTree = true).onFirst().performClick()
+        waitForText("Agregar a mi inventario")
+        compose.onNode(hasSetTextAction() and hasText("Aretes 1026032L")).performTextClearance()
+        compose.onNode(hasSetTextAction() and hasText("Nombre")).performTextInput("Aretes bola dorada")
+        compose.onNodeWithText("Guardar cambios").performScrollTo().performClick()
+        waitForText("Cambios guardados.")
+        compose.onNodeWithText("Agregar a mi inventario").performScrollTo().performClick()
+        try { waitForText("Nuevo producto") } catch (e: Throwable) { compose.onRoot(useUnmergedTree = true).printToLog("CAT"); throw e }
+        compose.onNode(hasSetTextAction() and hasText("Aretes bola dorada")).assertExists()
+        compose.onNode(hasSetTextAction() and hasText("Piezas que tienes hoy")).performScrollTo().performTextInput("2")
+        compose.onNodeWithText("Guardar").performScrollTo().performClick()
+        waitForText("2 piezas")
+        compose.onAllNodesWithText("Aretes bola dorada").onFirst().assertIsDisplayed()
     }
 }

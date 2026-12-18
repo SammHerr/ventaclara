@@ -147,7 +147,7 @@ fun HomeContent(
                 SectionHeader(stringResource(R.string.home_section_getting_started))
                 StepCard(Icons.Outlined.Inventory2, R.string.home_step_inventory_title, R.string.home_step_inventory_body, Tone.LAVENDER, null)
                 StepCard(Icons.Outlined.People, R.string.home_step_customers_title, R.string.home_step_customers_body, Tone.PLUM, null)
-                StepCard(Icons.Outlined.AutoStories, R.string.home_step_catalog_title, R.string.home_step_catalog_body, Tone.GOLD, 4)
+                StepCard(Icons.Outlined.AutoStories, R.string.home_step_catalog_title, R.string.home_step_catalog_body, Tone.GOLD, null)
             }
         }
     }

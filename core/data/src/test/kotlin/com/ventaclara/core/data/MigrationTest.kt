@@ -57,4 +57,18 @@ class MigrationTest {
     }
 
     private companion object { const val DB = "migration-test" }
+
+    @Test
+    fun `de v3 a v4 conserva ventas y crea tablas de catalogos`() {
+        helper.createDatabase(DB, 3).apply {
+            execSQL(
+                "INSERT INTO customer (id, number, name, name_key, phone, notes, created_at, updated_at, archived_at) " +
+                    "VALUES ('c1', NULL, 'Lupita', 'lupita', NULL, NULL, 1, 1, NULL)",
+            )
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(DB, 4, true)
+        db.query("SELECT COUNT(*) FROM customer").use { it.moveToFirst(); assertThat(it.getInt(0)).isEqualTo(1) }
+        db.query("SELECT COUNT(*) FROM catalog_item").use { it.moveToFirst(); assertThat(it.getInt(0)).isEqualTo(0) }
+    }
 }

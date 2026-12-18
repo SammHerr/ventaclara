@@ -12,6 +12,7 @@ import com.ventaclara.core.data.photo.PhotoStorage
 import com.ventaclara.core.domain.CatalogSetupRepository
 import com.ventaclara.core.domain.Outcome
 import com.ventaclara.core.domain.PricingRepository
+import com.ventaclara.core.domain.catalog.CatalogRepository
 import com.ventaclara.core.domain.ProductRepository
 import com.ventaclara.core.domain.money.Money
 import com.ventaclara.core.domain.money.MoneyFormat
@@ -90,9 +91,11 @@ class ProductEditorViewModel @Inject constructor(
     private val setup: CatalogSetupRepository,
     private val pricing: PricingRepository,
     private val photos: PhotoStorage,
+    private val catalogs: CatalogRepository,
 ) : ViewModel() {
 
-    private val editingId: String? = savedStateHandle.toRoute<ProductEditorRoute>().productId
+    private val route = savedStateHandle.toRoute<ProductEditorRoute>()
+    private val editingId: String? = route.productId
     val isNew: Boolean get() = editingId == null
 
     private val form = MutableStateFlow(ProductForm())
@@ -141,10 +144,34 @@ class ProductEditorViewModel @Inject constructor(
                     )
                 }
             }
+            route.catalogItemId?.takeIf { id == null }?.let { prefillFromCatalog(it) }
             transient.update { it.copy(loaded = true) }
         }
         // Cuando carga (o cambia) el descuento de la marca, se recalcula el costo sugerido.
         viewModelScope.launch { brandDiscount.collect { refreshSuggestedCost() } }
+    }
+
+    /**
+     * Producto nuevo desde el catálogo: código, precio, categoría, foto recortada,
+     * detalles y tallas como variantes. La vendedora solo escribe cuántas piezas tiene.
+     */
+    private suspend fun prefillFromCatalog(itemId: String) {
+        val item = catalogs.getItem(itemId) ?: return
+        val category = item.category?.let { setup.upsertCategory(it) }
+        val photo = item.photoPath?.let { path ->
+            runCatching { photos.importFrom(Uri.fromFile(photos.resolve(path))) }.getOrNull()
+        }
+        val notes = listOfNotNull(
+            "Catálogo ${item.catalogTitle}, página ${item.page}.",
+            "El tono del color de las piedras o perlas puede variar.".takeIf { item.toneMayVary },
+        ).joinToString(" ")
+        form.value = ProductForm(
+            brandId = item.brandId, categoryId = category?.id, name = item.name, code = item.code,
+            description = item.attributes, publicPrice = item.publicPrice.toInput(), photoPath = photo, notes = notes,
+            hasVariants = item.options.isNotEmpty(),
+            variants = if (item.options.isEmpty()) listOf(VariantForm()) else item.options.map { VariantForm(label = it) },
+        )
+        refreshSuggestedCost()
     }
 
     fun update(change: (ProductForm) -> ProductForm) {

@@ -36,7 +36,7 @@ fun MoreScreen(
     onOpenSettings: () -> Unit,
 ) {
     val entries = listOf(
-        MoreEntry(R.string.nav_catalog, R.string.catalog_empty_body, Icons.Outlined.AutoStories, onOpenCatalog),
+        MoreEntry(R.string.nav_catalog, R.string.catalog_more_subtitle, Icons.Outlined.AutoStories, onOpenCatalog),
         MoreEntry(R.string.orders_title, R.string.orders_empty_body, Icons.Outlined.LocalShipping, onOpenOrders),
         MoreEntry(R.string.reports_title, R.string.reports_empty_body, Icons.Outlined.Insights, onOpenReports),
         MoreEntry(R.string.backup_title, R.string.backup_more_subtitle, Icons.Outlined.CloudUpload, onOpenBackup),
