@@ -158,4 +158,24 @@ class AppNavigationTest {
             throw e
         }
     }
+
+    @Test
+    fun `inicio recuerda respaldar y la pantalla de respaldo revisa los datos`() {
+        runBlocking {
+            products.save(
+                ProductDraft(
+                    brandId = VentaClaraDatabase.NICE_BRAND_ID, name = "Arete gota", publicPrice = Money.ofPesos(399),
+                    variants = listOf(VariantDraft(initialStock = 1, cost = Money.ofPesos(260))),
+                ),
+            )
+        }
+        launch(fontScale = 2f)
+        waitForText("Haz un respaldo")
+        compose.onNodeWithText("Respaldar ahora").performScrollTo().performClick()
+        waitForText("Crear respaldo")
+        compose.onNodeWithText("Nunca", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Revisar").performScrollTo().performClick()
+        waitForText("Todo cuadra. No se encontraron problemas.")
+        compose.onNodeWithText("Elegir archivo").performScrollTo().assertIsDisplayed()
+    }
 }

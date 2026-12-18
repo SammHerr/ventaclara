@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AddShoppingCart
 import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.RemoveShoppingCart
@@ -39,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ventaclara.app.R
+import com.ventaclara.app.feature.backup.BACKUP_REMINDER_DAYS
+import com.ventaclara.app.feature.backup.daysSince
 import com.ventaclara.app.feature.common.display
 import com.ventaclara.core.designsystem.component.HeroCard
 import com.ventaclara.core.designsystem.component.ResponsiveTiles
@@ -55,10 +58,11 @@ fun HomeScreen(
     onOpenCustomers: () -> Unit = {},
     onAddProduct: () -> Unit = {},
     onNewSale: () -> Unit = {},
+    onOpenBackup: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HomeContent(state, onOpenInventory, onOpenCustomers, onAddProduct, onNewSale)
+    HomeContent(state, onOpenInventory, onOpenCustomers, onAddProduct, onNewSale, onOpenBackup)
 }
 
 /**
@@ -73,6 +77,8 @@ fun HomeContent(
     onOpenCustomers: () -> Unit,
     onAddProduct: () -> Unit,
     onNewSale: () -> Unit,
+    onOpenBackup: () -> Unit = {},
+    now: Long = System.currentTimeMillis(),
 ) {
     val s = state.inventory
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) }) { padding ->
@@ -102,6 +108,11 @@ fun HomeContent(
                         Text(stringResource(R.string.inventory_add_product), Modifier.padding(start = 6.dp))
                     }
                 }
+            }
+
+            val backupDays = daysSince(state.lastExternalBackup, now)
+            if (state.hasData && (backupDays == null || backupDays >= BACKUP_REMINDER_DAYS)) {
+                BackupReminder(backupDays, onOpenBackup)
             }
 
             SectionHeader(stringResource(R.string.home_section_business))
@@ -162,6 +173,31 @@ private fun StepCard(icon: ImageVector, title: Int, body: Int, tone: Tone, phase
                     style = MaterialTheme.typography.labelMedium,
                     color = if (phase == null) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary,
                 )
+            }
+        }
+    }
+}
+
+/** Aviso en durazno cuando hay datos y no existe un respaldo reciente fuera del teléfono. */
+@Composable
+private fun BackupReminder(days: Long?, onOpenBackup: () -> Unit) {
+    val colors = Tone.PEACH.colors()
+    Card(
+        modifier = Modifier.fillMaxWidth().widthIn(max = 720.dp),
+        colors = CardDefaults.cardColors(containerColor = colors.container, contentColor = colors.onContainer),
+        shape = MaterialTheme.shapes.large,
+    ) {
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
+            Surface(shape = MaterialTheme.shapes.medium, color = colors.accent) {
+                Icon(Icons.Outlined.CloudUpload, null, tint = colors.container, modifier = Modifier.padding(10.dp).size(24.dp))
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(R.string.home_backup_title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    if (days == null) stringResource(R.string.home_backup_never) else pluralStringResource(R.plurals.home_backup_old, days.toInt(), days.toInt()),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                FilledTonalButton(onClick = onOpenBackup) { Text(stringResource(R.string.home_backup_action)) }
             }
         }
     }

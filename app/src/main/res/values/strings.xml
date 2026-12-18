@@ -39,7 +39,6 @@
     <string name="reports_title">Reportes</string>
     <string name="reports_empty_body">Ventas, cobranza y ganancias por día, semana, mes y año.</string>
     <string name="backup_title">Respaldo</string>
-    <string name="backup_empty_body">Guarda una copia cifrada de tu información para no perderla si cambias de teléfono.</string>
 
     <!-- Más -->
     <string name="more_title">Más opciones</string>

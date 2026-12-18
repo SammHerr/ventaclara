@@ -39,7 +39,7 @@ fun MoreScreen(
         MoreEntry(R.string.nav_catalog, R.string.catalog_empty_body, Icons.Outlined.AutoStories, onOpenCatalog),
         MoreEntry(R.string.orders_title, R.string.orders_empty_body, Icons.Outlined.LocalShipping, onOpenOrders),
         MoreEntry(R.string.reports_title, R.string.reports_empty_body, Icons.Outlined.Insights, onOpenReports),
-        MoreEntry(R.string.backup_title, R.string.backup_empty_body, Icons.Outlined.CloudUpload, onOpenBackup),
+        MoreEntry(R.string.backup_title, R.string.backup_more_subtitle, Icons.Outlined.CloudUpload, onOpenBackup),
         MoreEntry(R.string.settings_title, R.string.settings_subtitle, Icons.Outlined.Settings, onOpenSettings),
     )
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.more_title)) }) }) { padding ->

@@ -3,6 +3,7 @@ package com.ventaclara.core.data.preferences
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.ventaclara.core.domain.sales.AllocationStrategy
 import kotlinx.coroutines.flow.Flow
@@ -38,7 +39,15 @@ class UserPreferencesRepository @Inject constructor(
         dataStore.edit { it[ALLOCATION] = value.name }
     }
 
+    /** Fecha del último respaldo cifrado guardado fuera del teléfono; `null` = nunca. */
+    val lastExternalBackup: Flow<Long?> = dataStore.data.map { it[LAST_EXTERNAL_BACKUP] }
+
+    suspend fun setLastExternalBackup(at: Long) {
+        dataStore.edit { it[LAST_EXTERNAL_BACKUP] = at }
+    }
+
     private companion object {
+        val LAST_EXTERNAL_BACKUP = longPreferencesKey("last_external_backup")
         val APPEARANCE = stringPreferencesKey("appearance")
         val ALLOCATION = stringPreferencesKey("allocation_strategy")
     }

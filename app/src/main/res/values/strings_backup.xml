@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos de la Fase 3: respaldo y restauración. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="backup_more_subtitle">Guarda una copia protegida con contraseña y recupérala en otro teléfono.</string>
+    <string name="backup_status_never">Nunca</string>
+    <string name="backup_status_never_help">Aún no tienes una copia fuera del teléfono. Haz una y guárdala en Drive, WhatsApp o tu computadora.</string>
+    <string name="backup_status_title">Último respaldo</string>
+    <plurals name="backup_days_ago">
+        <item quantity="one">Hace %d día</item>
+        <item quantity="other">Hace %d días</item>
+    </plurals>
+    <string name="backup_today">Hoy</string>
+    <string name="backup_status_ok">Tus datos están a salvo.</string>
+    <string name="backup_status_due">Haz uno nuevo y guárdalo en Drive, WhatsApp o tu computadora.</string>
+    <string name="backup_create_title">Crear respaldo</string>
+    <string name="backup_create_body">Guarda tus productos, fotos, clientas, ventas y abonos en un archivo protegido con contraseña. Guárdalo fuera del teléfono: en Google Drive, mándatelo por WhatsApp o pásalo a tu computadora.</string>
+    <string name="backup_create_action">Crear respaldo</string>
+    <string name="backup_restore_title">Restaurar un respaldo</string>
+    <string name="backup_restore_body">Para pasar tus datos a un teléfono nuevo o recuperar lo que tenías. Reemplaza los datos actuales, pero antes la app guarda una copia de ellos.</string>
+    <string name="backup_restore_action">Elegir archivo</string>
+    <string name="backup_local_title">Copias automáticas en este teléfono</string>
+    <string name="backup_local_body">Una al día (se guardan 7) y una antes de cada restauración. Sirven para deshacer errores, pero se pierden si pierdes el teléfono.</string>
+    <string name="backup_local_empty">Todavía no hay copias automáticas.</string>
+    <string name="backup_local_daily">Copia diaria</string>
+    <string name="backup_local_before">Antes de restaurar</string>
+    <string name="backup_local_restore">Restaurar</string>
+    <string name="backup_check_title">Revisar mis datos</string>
+    <string name="backup_check_body">Comprueba que existencias, ventas y abonos cuadren entre sí.</string>
+    <string name="backup_check_action">Revisar</string>
+    <string name="backup_check_ok">Todo cuadra. No se encontraron problemas.</string>
+    <plurals name="backup_check_stock">
+        <item quantity="one">%d producto con existencias que no coinciden con sus movimientos.</item>
+        <item quantity="other">%d productos con existencias que no coinciden con sus movimientos.</item>
+    </plurals>
+    <plurals name="backup_check_negative">
+        <item quantity="one">%d producto con existencias negativas.</item>
+        <item quantity="other">%d productos con existencias negativas.</item>
+    </plurals>
+    <plurals name="backup_check_overpaid">
+        <item quantity="one">%d pieza con más abonado que su precio.</item>
+        <item quantity="other">%d piezas con más abonado que su precio.</item>
+    </plurals>
+    <plurals name="backup_check_overallocated">
+        <item quantity="one">%d abono repartido de más.</item>
+        <item quantity="other">%d abonos repartidos de más.</item>
+    </plurals>
+    <string name="backup_check_repair">Reparar existencias</string>
+
+    <string name="backup_password_title">Contraseña del respaldo</string>
+    <string name="backup_password_body_create">Con ella se protege el archivo. Si la olvidas no hay forma de recuperarlo: anótala en un lugar seguro.</string>
+    <string name="backup_password_body_open">Escribe la contraseña que usaste al crear este respaldo.</string>
+    <string name="backup_password">Contraseña</string>
+    <string name="backup_password_confirm">Repite la contraseña</string>
+    <string name="backup_password_show">Mostrar contraseña</string>
+    <string name="backup_password_hide">Ocultar contraseña</string>
+    <plurals name="backup_password_too_short">
+        <item quantity="one">Usa al menos %1$d carácter.</item>
+        <item quantity="other">Usa al menos %1$d caracteres.</item>
+    </plurals>
+    <string name="backup_password_mismatch">Las contraseñas no coinciden.</string>
+    <string name="backup_continue">Continuar</string>
+
+    <string name="backup_confirm_title">¿Restaurar este respaldo?</string>
+    <!-- Cifras en forma de resumen ("3 productos · 1 clientas"); se acepta sin plurales. -->
+    <string name="backup_confirm_body" tools:ignore="PluralsCandidate">Respaldo del %1$s.\n\n%2$d productos · %3$d clientas · %4$d ventas · %5$d abonos · %6$d fotos.\n\nTus datos actuales se reemplazarán. Antes se guarda una copia automática por si necesitas regresar.</string>
+    <string name="backup_confirm_action">Restaurar</string>
+
+    <string name="backup_working_export">Creando respaldo…</string>
+    <string name="backup_working_open">Abriendo respaldo…</string>
+    <string name="backup_working_restore">Restaurando…</string>
+    <string name="backup_done_export">Respaldo guardado.</string>
+    <string name="backup_done_restore">Datos restaurados.</string>
+    <string name="backup_error_password">La contraseña no es correcta o el archivo está dañado.</string>
+    <string name="backup_error_format">Ese archivo no es un respaldo de VentaClara.</string>
+    <string name="backup_error_newer">Este respaldo se hizo con una versión más nueva de la app. Actualiza VentaClara e inténtalo de nuevo.</string>
+    <string name="backup_error_checksum">El respaldo está incompleto o dañado.</string>
+    <string name="backup_error_failed">No se pudo completar: %1$s</string>
+
+    <string name="home_backup_title">Haz un respaldo</string>
+    <string name="home_backup_never">Aún no guardas tus datos fuera del teléfono. Si lo pierdes, perderías tus cuentas.</string>
+    <plurals name="home_backup_old">
+        <item quantity="one">Tu último respaldo fue hace %1$d día.</item>
+        <item quantity="other">Tu último respaldo fue hace %1$d días.</item>
+    </plurals>
+    <string name="home_backup_action">Respaldar ahora</string>
+</resources>

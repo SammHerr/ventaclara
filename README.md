@@ -4,9 +4,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versión del documento | 0.4 (Fase 2: clientas, ventas y abonos) |
+| Versión del documento | 0.5 (Fase 3: respaldo y restauración) |
 | Fecha | 2026-12-18 |
-| Estado | **Fase 2 terminada:** clientas, ventas de contado y crédito, abonos individuales y generales, devoluciones y tablero con datos reales. 66 pruebas en verde. |
+| Estado | **Fase 3 terminada:** respaldo cifrado con contraseña, restauración en otro teléfono, copias automáticas diarias y revisión de datos. 74 pruebas en verde. |
 | Plataforma inicial | Android (teléfonos y tabletas) |
 | Marca inicial | NICE (joyería y accesorios, México) |
 
@@ -254,10 +254,11 @@ Ver sección 12.8. Prioridad M: tablero de inicio, ventas por periodo, cobrado, 
 ### RF-RES Respaldo
 | ID | Requerimiento | Prio |
 |---|---|---|
-| RES-01 | Respaldo manual a archivo cifrado (datos + fotos) | M |
-| RES-02 | Restauración en el mismo u otro teléfono | M |
-| RES-03 | Respaldo automático periódico local y recordatorio de copia externa | M |
+| RES-01 | Respaldo manual a archivo cifrado (datos + fotos) | M ✅ |
+| RES-02 | Restauración en el mismo u otro teléfono | M ✅ |
+| RES-03 | Respaldo automático periódico local y recordatorio de copia externa | M ✅ |
 | RES-04 | Respaldo automático a Google Drive del usuario | P |
+| RES-05 | Revisión de consistencia (existencias, saldos, abonos) con reparación de existencias | M ✅ |
 
 ## 7. Requerimientos no funcionales
 
@@ -486,10 +487,12 @@ ventaclara/
 │           ├── common/               ✅ formato, foto de producto, campos, "Próximamente"
 │           ├── customers/            ✅ lista, cuenta de la clienta, alta/edición
 │           ├── sales/                ✅ ventas, nueva venta, detalle, hoja de abono
-│           └── catalog/ orders/ reports/ backup/   ⏳
+│           ├── backup/               ✅ crear/restaurar respaldo, copias automáticas, revisar datos
+│           └── catalog/ orders/ reports/   ⏳
 ├── core/
 │   ├── domain/                       ✅ Kotlin puro: Money, precios/descuentos, productos, inventario, interfaces de repositorio
-│   ├── data/                         ✅ Room v2 (marcas, categorías, niveles, productos, variantes, movimientos), fotos, repositorios, Hilt
+│   ├── data/                         ✅ Room v3 (catálogo, inventario, clientas, ventas, abonos), fotos, repositorios, Hilt
+│   │   ├── backup/                   ✅ BackupManager, cifrado (BackupCrypto), exportación genérica de tablas (DatabaseSnapshot)
 │   │   └── schemas/                  ✅ esquemas de la base por versión
 │   └── designsystem/                 ✅ paleta, tipografía, formas, componentes
 └── catalog-import/                   ⏳ Fase 4: motor de importación de PDF
@@ -735,7 +738,7 @@ stateDiagram-v2
 2. Clave de idempotencia por operación: el id del abono y de la venta se genera al abrir la pantalla, así un doble toque no crea dos registros (✅ probado). *Pendiente:* aviso de mismo monto en menos de 2 minutos.
 3. No se permite asignar más que el saldo de una línea.
 4. **Corrección segura:** un abono equivocado se **anula** (queda visible tachado con motivo y fecha) y se registra el correcto. Nunca se borra.
-5. Verificación de consistencia (al iniciar y antes de respaldar): recalcula saldos desde las asignaciones y reporta diferencias.
+5. **Verificación de consistencia (implementado, Fase 3):** *Más › Respaldo › Revisar mis datos* cuenta existencias que no coinciden con sus movimientos, existencias negativas, piezas con más abonado que su precio y abonos repartidos de más. Las existencias se pueden reparar recalculándolas desde los movimientos; lo demás solo se informa (nunca se cambian montos de dinero automáticamente).
 6. **Devoluciones y cancelaciones (implementado):** la pieza devuelta deja de cobrarse y sus asignaciones se **revierten** (`reversed_at`); el abono muestra "Devuelto a la clienta: $X". Así la deuda nunca queda negativa y el dinero devuelto queda registrado (ADR-025).
 7. **Estrategia de reparto** elegible en *Ajustes › Abonos generales* (proporcional por defecto). Ninguna pieza recibe más que su saldo y la suma es exacta al centavo (prueba de propiedad con 3,000 casos aleatorios por estrategia).
 
@@ -819,15 +822,38 @@ Paleta completa en imagen: [docs/paleta.png](docs/paleta.png). El encabezado de 
 | Riesgo | Mecanismo |
 |---|---|
 | Robo o préstamo del teléfono | Bloqueo opcional con huella/PIN (BiometricPrompt); datos en almacenamiento privado de la app, cifrado por el sistema (FBE) |
-| Pérdida o cambio de teléfono | Respaldo `.vcbackup` = ZIP con base de datos exportada (JSON versionado) + fotos, **cifrado AES-256-GCM con contraseña** de la vendedora; guardado donde elija (Drive, WhatsApp a sí misma, computadora) vía selector de archivos del sistema |
-| Olvidar respaldar | Respaldo local automático diario (últimos 7) + recordatorio semanal de copia externa |
-| Restaurar datos corruptos | Validación de versión y suma de verificación antes de restaurar; copia previa automática de los datos actuales |
+| Pérdida o cambio de teléfono | ✅ Respaldo `.vcbackup` = ZIP con base de datos exportada (JSON versionado) + fotos, **cifrado AES-256-GCM con contraseña** de la vendedora; guardado donde elija (Drive, WhatsApp a sí misma, computadora) vía selector de archivos del sistema |
+| Olvidar respaldar | ✅ Copia local automática diaria al abrir la app (últimas 7) + aviso en Inicio si no hay copia externa o tiene 7 días o más |
+| Restaurar datos corruptos | ✅ Validación de formato, versión y suma de verificación antes de restaurar; copia previa automática de los datos actuales (últimas 3) |
 | Datos inconsistentes | Transacciones, restricciones (FK, `CHECK qty > 0`, únicos), verificación de saldos y existencias |
 | Duplicados | Únicos por marca+código, número de clienta, hash de PDF, idempotencia de pagos; detección de clientas con mismo teléfono |
 | Errores de captura | Validación en dominio (no solo en UI), mensajes claros, anulaciones en vez de borrados, bitácora de auditoría |
 | Fallos de la app | Operaciones atómicas; importación reanudable por página; registro de errores local (sin datos personales) |
 | Actualizaciones | Migraciones de Room con pruebas automatizadas de cada versión de esquema; respaldo automático antes de migrar |
 | Privacidad | Sin servidores ni analítica de terceros en v1; aviso de privacidad sencillo; exportar/borrar datos de una clienta a petición |
+
+### 18.1 Respaldo implementado (Fase 3)
+
+**Formato del archivo `.vcbackup`:**
+
+| Parte | Contenido |
+|---|---|
+| Encabezado (33 bytes, sin cifrar) | `VCBK` · versión de formato (1) · iteraciones PBKDF2 · sal aleatoria (16 bytes) · IV aleatorio (12 bytes) |
+| Cuerpo | ZIP cifrado con **AES-256-GCM**; la llave se deriva de la contraseña con **PBKDF2-HMAC-SHA256, 600,000 iteraciones** (recomendación OWASP). El encabezado va como dato autenticado: si alguien lo altera, el archivo se rechaza |
+| `manifest.json` | app, formato, versión de la app, versión del esquema de base, fecha, conteos y **SHA-256 de `data.json`** |
+| `data.json` | Cada tabla de negocio como lista de filas (`{"tabla": [{columna: valor}]}`) |
+| `photos/` | Fotos de productos tal como están en el teléfono |
+
+**Flujo de la vendedora:**
+1. *Más › Respaldo › Crear respaldo*: escribe una contraseña (mínimo 8 caracteres, dos veces; se advierte que no se puede recuperar) y elige dónde guardar `VentaClara-AAAA-MM-DD.vcbackup` con el selector del sistema (Drive, Descargas, etc.).
+2. *Restaurar un respaldo*: elige el archivo, escribe la contraseña, ve un resumen (fecha, productos, clientas, ventas, abonos, fotos) y confirma.
+3. *Copias automáticas en este teléfono*: lista de copias diarias y previas a restaurar, cada una con su botón *Restaurar*.
+
+**Restauración segura:** se valida todo antes de tocar nada (contraseña, formato, suma de verificación, versión de esquema). Luego se guarda una copia de los datos actuales, se preparan las fotos en una carpeta aparte, se reemplazan todas las tablas **en una sola transacción** (con revisión de llaves foráneas al final) y solo entonces se cambia la carpeta de fotos. Si algo falla, la base queda como estaba.
+
+**Compatibilidad:** un respaldo de una versión anterior del esquema se restaura (las columnas nuevas toman su valor por defecto); uno de una versión más nueva se rechaza con el mensaje "Actualiza VentaClara".
+
+**Probado:** ida y vuelta completa con fotos; contraseña equivocada, archivo alterado y archivo ajeno rechazados; que el archivo no contenga texto legible; copia diaria, restauración desde ella y límite de 7; revisión y reparación de existencias; que el respaldo incluya todas las tablas de la base (una prueba falla si se agrega una tabla nueva y se olvida incluirla).
 
 **Decisión:** no se usa SQLCipher en v1. El cifrado del sistema protege los datos en reposo; SQLCipher añade peso y complejidad sin una amenaza concreta que lo justifique hoy. Se reconsiderará si se agregan cuentas multiusuario o dispositivos compartidos.
 
@@ -884,7 +910,7 @@ Importancia/Utilidad: Alta, Media, Baja. Complejidad: Baja, Media, Alta.
 | Extractor | Pruebas *golden* con los PDF reales | 91 y 55 productos con código, precio y medida exactos; regresión al cambiar el parser |
 | ViewModels | Turbine, coroutines-test | Estados de pantalla |
 | UI | Compose UI Test, Robolectric; capturas con Roborazzi | Flujos críticos: venta, abono, recepción de pedido |
-| Respaldo | Instrumentadas | Respaldar → borrar → restaurar = mismos datos |
+| Respaldo | Robolectric (`BackupTest`) | ✅ Respaldar → modificar → restaurar = mismos datos y fotos; contraseña equivocada, archivo alterado, tablas completas |
 | Manuales | Lista de verificación en teléfono de gama baja | Rendimiento, accesibilidad, TalkBack |
 
 Meta de cobertura: ≥ 80 % en `core/domain` y `catalog-import/engine`.
@@ -973,7 +999,8 @@ python tools/catalog-prototype/extract.py CATALOGO.pdf carpeta_salida 3,4,5
 | Repositorio en GitHub | ⏳ Pendiente de crear por el usuario (ver Próximos pasos) |
 | **Fase 1: productos e inventario** | ✅ **Terminada** (2026-12-18) |
 | **Fase 2: clientas, ventas y abonos** | ✅ **Terminada** (2026-12-18) |
-| Fase 3: respaldo y restauración | ⏳ Siguiente |
+| **Fase 3: respaldo y restauración** | ✅ **Terminada** (2026-12-18) |
+| Fase 4: importador de catálogos PDF | ⏳ Siguiente |
 
 ### Funcionalidades implementadas (Fase 0)
 
@@ -1014,8 +1041,21 @@ python tools/catalog-prototype/extract.py CATALOGO.pdf carpeta_salida 3,4,5
 - **Base de datos v3** (5 tablas nuevas) con migración automática desde v2 probada.
 - **66 pruebas automáticas en verde** (+26): reparto de abonos con prueba de propiedad, validación de ventas y clientas, repositorio (crédito, abono a pieza y general, doble toque, sobrepago, anulación, saldo anterior, devolución, cancelación, contado sin clienta, existencias insuficientes, número duplicado) y UI de punta a punta (venta a crédito con abono inicial y abono posterior). Lint sin errores.
 
+### Funcionalidades implementadas (Fase 3)
+
+- **Crear respaldo** cifrado con contraseña (AES-256-GCM + PBKDF2 de 600,000 iteraciones) con datos y fotos, guardado donde la vendedora elija.
+- **Restaurar** desde archivo con resumen previo y copia automática de los datos actuales antes de reemplazarlos.
+- **Copias automáticas en el teléfono:** una diaria al abrir la app (se guardan 7) y una antes de cada restauración (se guardan 3), restaurables desde la misma pantalla.
+- **Aviso en Inicio** (bloque durazno) cuando hay datos y no existe respaldo externo o tiene 7 días o más; estado del último respaldo en verde, durazno o rosa.
+- **Revisar mis datos:** detecta existencias descuadradas o negativas, piezas sobrepagadas y abonos repartidos de más; repara existencias.
+- **74 pruebas automáticas en verde** (+8): 7 de respaldo (`BackupTest`) y 1 de UI (aviso en Inicio → pantalla de Respaldo → revisión, con letra ×2). Lint sin errores.
+
+| Respaldo | Respaldo, letra ×2 | Aviso en Inicio |
+|---|---|---|
+| ![Respaldo](docs/screenshots/backup.jpg) | ![Respaldo letra grande](docs/screenshots/backup_big.jpg) | ![Aviso](docs/screenshots/home_backup.jpg) |
+
 ### Funcionalidades pendientes
-Desde la Fase 3 (respaldo cifrado y restauración), según el plan de la sección 23. De la Fase 2 quedan para después: cambiar la fecha de una venta (hoy se registra con la fecha actual), editar a mano el reparto de un abono, devolver solo algunas piezas de una línea con cantidad mayor a 1, saldo a favor de la clienta y el aviso de abono repetido en menos de 2 minutos.
+Desde la Fase 4 (importador de catálogos PDF), según el plan de la sección 23. De la Fase 3 quedan para después: respaldo automático a Google Drive (RES-04) y bloqueo con huella o PIN. De la Fase 2 quedan para después: cambiar la fecha de una venta (hoy se registra con la fecha actual), editar a mano el reparto de un abono, devolver solo algunas piezas de una línea con cantidad mayor a 1, saldo a favor de la clienta y el aviso de abono repetido en menos de 2 minutos.
 
 ## 26. Limitaciones conocidas e información pendiente
 
@@ -1039,9 +1079,9 @@ Desde la Fase 3 (respaldo cifrado y restauración), según el plan de la secció
 ## 27. Próximos pasos
 
 1. **Crear el repositorio privado `ventaclara` en GitHub** y conectarlo al proyecto para subir el historial.
-2. Probar las Fases 1 y 2 en el teléfono con productos y clientas reales ([docs/COMO_EJECUTAR.md](docs/COMO_EJECUTAR.md)).
+2. Probar las Fases 1 a 3 en el teléfono con productos y clientas reales ([docs/COMO_EJECUTAR.md](docs/COMO_EJECUTAR.md)); hacer un respaldo y restaurarlo en otro teléfono o emulador.
 3. Resolver las preguntas de la sección 26 (sufijo `L`, tallas).
-4. **Fase 3:** respaldo cifrado con contraseña, restauración en otro teléfono, respaldo automático local y verificación de consistencia. Va antes del importador porque desde la Fase 2 la app ya guarda deudas reales.
+4. **Fase 4:** importador de catálogos PDF (códigos, precios, medidas y fotos recortadas) con revisión antes de guardar.
 
 ## 28. Registro de decisiones (ADR)
 
@@ -1075,3 +1115,9 @@ Desde la Fase 3 (respaldo cifrado y restauración), según el plan de la secció
 | 026 | Saldo anterior de la libreta como venta tipo `PREVIOUS_BALANCE` con una línea | Usa el mismo mecanismo de abonos; se excluye de ventas y ganancia del mes |
 | 027 | Id de venta y de abono generado al abrir la pantalla (idempotencia) | Un doble toque o un reintento no duplica dinero |
 | 028 | "Por cobrar" a todo lo ancho, arriba de vendido y ganancia | Es el dato que la vendedora consulta más; los tres bloques en dos columnas dejaban uno suelto |
+| 029 | Respaldo como JSON genérico por tabla (`DatabaseSnapshot`) en lugar de copiar el archivo SQLite | Independiente de la versión de Room y del formato interno; al restaurar solo se insertan las columnas que existen, así un respaldo viejo entra en un esquema nuevo. Una prueba exige que toda tabla de la base esté en la lista |
+| 030 | AES-256-GCM con llave de PBKDF2-HMAC-SHA256 (600,000 iteraciones), solo con `javax.crypto` | Cifrado autenticado (detecta alteraciones y contraseña equivocada) sin dependencias externas; Argon2 requeriría librería nativa |
+| 031 | Copias automáticas locales **sin cifrar** en el almacenamiento privado de la app | Android ya cifra ese almacenamiento y ninguna otra app lo lee; cifrarlas exigiría guardar una llave en el mismo teléfono sin ganar seguridad real. No salen del teléfono |
+| 032 | Copia diaria al abrir la app (si pasaron 20 h) en lugar de WorkManager | La vendedora abre la app a diario; evita una dependencia y tareas en segundo plano que algunos fabricantes matan. Si la app no se abre, tampoco hubo cambios que respaldar |
+| 033 | Restaurar **reemplaza todo** (no mezcla), con copia previa automática | Mezclar dos historiales de dinero e inventario produciría saldos incorrectos; la copia previa permite deshacer |
+| 034 | Se rechazan respaldos de un esquema más nuevo | Un esquema viejo no puede interpretar columnas nuevas sin perder datos; el mensaje pide actualizar la app |

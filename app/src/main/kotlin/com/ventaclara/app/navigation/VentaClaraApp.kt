@@ -2,7 +2,6 @@ package com.ventaclara.app.navigation
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoStories
-import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material3.Icon
@@ -28,6 +27,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.ventaclara.app.R
+import com.ventaclara.app.feature.backup.BackupScreen
 import com.ventaclara.app.feature.common.ComingSoonScreen
 import com.ventaclara.app.feature.home.HomeScreen
 import com.ventaclara.app.feature.inventory.InventoryScreen
@@ -84,6 +84,7 @@ fun VentaClaraApp(
                     onOpenCustomers = { navController.navigateToTopLevel(TopLevelDestination.CUSTOMERS) },
                     onAddProduct = { navController.navigate(ProductEditorRoute()) },
                     onNewSale = { navController.navigate(NewSaleRoute()) },
+                    onOpenBackup = { navController.navigate(BackupRoute) },
                 )
             }
             composable<InventoryRoute> {
@@ -193,16 +194,7 @@ fun VentaClaraApp(
                     onBack = navController::popBackStack,
                 )
             }
-            composable<BackupRoute> {
-                ComingSoonScreen(
-                    title = stringResource(R.string.backup_title),
-                    icon = Icons.Outlined.CloudUpload,
-                    headline = stringResource(R.string.backup_title),
-                    body = stringResource(R.string.backup_empty_body),
-                    phase = 3,
-                    onBack = navController::popBackStack,
-                )
-            }
+            composable<BackupRoute> { BackupScreen(onBack = navController::popBackStack) }
             composable<SettingsRoute> { SettingsScreen(onBack = navController::popBackStack) }
         }
     }
