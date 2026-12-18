@@ -20,6 +20,15 @@ import com.ventaclara.core.designsystem.theme.VentaClaraTheme
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import com.ventaclara.core.data.db.VentaClaraDatabase
+import com.ventaclara.core.domain.CustomerRepository
+import com.ventaclara.core.domain.ProductRepository
+import com.ventaclara.core.domain.customer.CustomerDraft
+import com.ventaclara.core.domain.money.Money
+import com.ventaclara.core.domain.product.ProductDraft
+import com.ventaclara.core.domain.product.VariantDraft
+import kotlinx.coroutines.runBlocking
+import javax.inject.Inject
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -41,6 +50,9 @@ class AppNavigationTest {
 
     @get:Rule(order = 1)
     val compose = createAndroidComposeRule<HiltTestActivity>()
+
+    @Inject lateinit var products: ProductRepository
+    @Inject lateinit var customers: CustomerRepository
 
     @Before
     fun setUp() {
@@ -77,9 +89,9 @@ class AppNavigationTest {
     fun `se puede navegar a cada seccion con letra muy grande`() {
         launch(fontScale = 2f)
         compose.onNodeWithText("Clientas").performClick()
-        compose.onNodeWithText("Tu libreta de clientas").assertIsDisplayed()
-        compose.onNodeWithText("Ventas").performClick()
-        compose.onNodeWithText("Tus ventas").assertIsDisplayed()
+        waitForText("Tu libreta de clientas")
+        compose.onAllNodesWithText("Ventas").onFirst().performClick()
+        waitForText("Tus ventas")
         compose.onNodeWithText("Inventario").performClick()
         waitForText("Tu inventario está vacío")
         compose.onNodeWithText("Más").performClick()
@@ -103,6 +115,46 @@ class AppNavigationTest {
             waitForText("3 piezas")
         } catch (e: Throwable) {
             compose.onRoot(useUnmergedTree = true).printToLog("ALTA")
+            throw e
+        }
+    }
+
+    @Test
+    fun `venta a credito con abono inicial y abono posterior`() {
+        runBlocking {
+            products.save(
+                ProductDraft(
+                    brandId = VentaClaraDatabase.NICE_BRAND_ID, name = "Collar cadena", publicPrice = Money.ofPesos(849),
+                    variants = listOf(VariantDraft(initialStock = 2, cost = Money.ofPesos(552))),
+                ),
+            )
+            customers.save(CustomerDraft(name = "Lupita", previousBalance = Money.ofPesos(300)))
+        }
+        launch(fontScale = 1f)
+        compose.onNodeWithText("Clientas").performClick()
+        waitForText("Lupita")
+        compose.onNodeWithText("Lupita").performClick()
+        waitForText("Registrar abono")
+        compose.onNodeWithText("Nueva venta", useUnmergedTree = true).performClick()
+        waitForText("Agregar pieza")
+        compose.onNodeWithText("Agregar pieza", useUnmergedTree = true).performClick()
+        waitForText("Collar cadena")
+        compose.onAllNodesWithText("Collar cadena").onFirst().performClick()
+        waitForText("Hay 2", timeoutMs = 10_000)
+        compose.onNode(hasSetTextAction() and hasText("Abono inicial (opcional)")).performScrollTo().performTextInput("200")
+        waitForText("Quedará debiendo $649.00")
+        compose.onNodeWithText("Registrar venta").performScrollTo().performClick()
+        waitForText("Venta #2")
+        waitForText("$649.00")
+        compose.onNodeWithText("Abonar a la venta", useUnmergedTree = true).performClick()
+        waitForText("Cantidad que abona")
+        compose.onNode(hasSetTextAction() and hasText("Cantidad que abona")).performTextInput("149")
+        waitForText("Así se aplicará")
+        compose.onNodeWithText("Registrar abono").performScrollTo().performClick()
+        try {
+            waitForText("$500.00")
+        } catch (e: Throwable) {
+            compose.onRoot(useUnmergedTree = true).printToLog("VENTA")
             throw e
         }
     }

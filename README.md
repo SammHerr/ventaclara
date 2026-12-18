@@ -4,9 +4,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versión del documento | 0.3 (Fase 1: productos e inventario) |
+| Versión del documento | 0.4 (Fase 2: clientas, ventas y abonos) |
 | Fecha | 2026-12-18 |
-| Estado | **Fase 1 terminada:** productos, variantes, fotos, inventario con movimientos y descuentos NICE por nivel. Pruebas en verde. |
+| Estado | **Fase 2 terminada:** clientas, ventas de contado y crédito, abonos individuales y generales, devoluciones y tablero con datos reales. 66 pruebas en verde. |
 | Plataforma inicial | Android (teléfonos y tabletas) |
 | Marca inicial | NICE (joyería y accesorios, México) |
 
@@ -442,11 +442,11 @@ erDiagram
 | `product` | id, brand_id, category_id, name, brand_code (nullable), description, default_public_price, default_sale_price, photo_path, notes, archived_at | Producto propio de la vendedora |
 | `product_variant` | id, product_id, label (`Talla 7`, `Única`), sku, cost_price, sale_price_override, stock_cached, min_stock | Existencias por variante; todo producto tiene al menos "Única" |
 | `inventory_movement` | id, variant_id, type (INICIAL, ENTRADA_PEDIDO, ENTRADA_MANUAL, VENTA, DEVOLUCION, AJUSTE, CANCELACION), qty (+/-), unit_cost, ref_type, ref_id, reason, occurred_at | Ledger |
-| `customer` | id, number, name, phone, notes, registered_at, archived_at | |
-| `sale` | id, folio, customer_id (nullable en contado), type (CONTADO, CREDITO, SALDO_ANTERIOR), status, sold_at, notes, total_cached, balance_cached | |
-| `sale_line` | id, sale_id, variant_id (nullable), snapshot_name, snapshot_code, qty, unit_list_price, unit_sale_price, discount, unit_cost, line_total, balance_cached, status | **Snapshot** histórico |
-| `payment` | id, customer_id, amount, method (EFECTIVO, TRANSFERENCIA, OTRO), paid_at, idempotency_key (único), status (VALIDO, ANULADO), void_reason | |
-| `payment_allocation` | id, payment_id, sale_line_id, amount | Un abono puede repartirse en varias líneas |
+| `customer` | id, number (único, opcional), name, name_key, phone, notes, created_at, archived_at | ✅ v3 |
+| `sale` | id, folio (consecutivo), customer_id (nulo en contado sin clienta), type (CASH, CREDIT, PREVIOUS_BALANCE), sold_at, notes, cancelled_at | ✅ v3. Total y saldo **se calculan**, no se guardan (ADR-024) |
+| `sale_line` | id, sale_id, position, product_id, variant_id (nulo en saldo de libreta), name, code, variant_label, quantity, unit_list_cents, unit_price_cents, discount_cents, unit_cost_cents, total_cents, returned_at | ✅ v3. **Snapshot** histórico |
+| `payment` | id (= clave de idempotencia), customer_id, amount_cents, method (CASH, TRANSFER, CARD, OTHER), paid_at, note, voided_at, void_reason | ✅ v3 |
+| `payment_allocation` | id, payment_id, sale_id, sale_line_id, amount_cents, reversed_at | ✅ v3. Se revierte (no se borra) si la pieza se devuelve |
 | `pricing_rule` | id, brand_id, name, type (PORCENTAJE, FACTOR, TABLA, MANUAL), params_json, scope (marca/categoría/nivel), valid_from, valid_to | Sin valores precargados para NICE |
 | `supplier_order` | id, brand_id, edition_id, status, created_at, sent_at, received_at, estimated_total, real_cost_total, notes | |
 | `order_line` | id, order_id, catalog_item_id, product_variant_id, customer_id, snapshot_code, qty_wanted, qty_ordered, qty_received, status, substitute_of_line_id, unit_public_price, unit_real_cost | |
@@ -484,7 +484,9 @@ ventaclara/
 │           ├── inventory/            ✅ lista, ficha, editor de producto, movimientos
 │           ├── more/  settings/      ✅ menú "Más", Ajustes (apariencia, mi descuento NICE)
 │           ├── common/               ✅ formato, foto de producto, campos, "Próximamente"
-│           └── customers/ sales/ payments/ catalog/ orders/ reports/ backup/   ⏳
+│           ├── customers/            ✅ lista, cuenta de la clienta, alta/edición
+│           ├── sales/                ✅ ventas, nueva venta, detalle, hoja de abono
+│           └── catalog/ orders/ reports/ backup/   ⏳
 ├── core/
 │   ├── domain/                       ✅ Kotlin puro: Money, precios/descuentos, productos, inventario, interfaces de repositorio
 │   ├── data/                         ✅ Room v2 (marcas, categorías, niveles, productos, variantes, movimientos), fotos, repositorios, Hilt
@@ -512,14 +514,18 @@ Lista de ediciones (portada, fecha, número de productos, pendientes de revisió
 ### 12.4 Pedidos
 Una lista activa "Por pedir" siempre disponible. Ver flujo en sección 13.4.
 
-### 12.5 Clientas
-Lista con buscador y saldo visible. Perfil con resumen (deuda total, última compra, último abono), pestañas *Compras*, *Abonos*, *Notas*. Botón *Enviar estado de cuenta* (P).
+### 12.5 Clientas ✅ (Fase 2)
+- **Lista:** bloque ciruela "Por cobrar" con el total y cuántas clientas deben; buscador sin acentos por nombre, número o teléfono; filtro *Con adeudo* (ordenado de mayor a menor deuda); cada clienta con su etiqueta "Debe $X" o "Pagado".
+- **Alta/edición:** nombre, teléfono, número de clienta opcional (único) y **saldo anterior** de la libreta, que se registra como una venta "Saldo de libreta" sin mover inventario ni contar como venta del mes.
+- **Cuenta de la clienta:** bloque grande "Debe" (ciruela) o "Al corriente" (verde azulado), botones *Nueva venta* y *Registrar abono* (a toda la deuda), compras y abonos con su historial. *Enviar estado de cuenta* llega en la Fase 6.
 
-### 12.6 Ventas
-Asistente de 3 pasos: **Clienta → Productos → Pago**. Al final un resumen claro con total, abono inicial y saldo.
+### 12.6 Ventas ✅ (Fase 2)
+- **Lista:** bloques del mes (por cobrar, vendido con lo cobrado, ganancia) y filtro *Pendientes de pago*.
+- **Nueva venta** en una sola pantalla: clienta (o sin clienta, solo contado) → piezas desde un buscador de productos con existencias (elige talla/color si hay varias) con cantidad, precio editable y descuento → *Contado* o *Crédito* con abono inicial opcional y forma de pago → resumen dorado con total, ganancia estimada y "Quedará debiendo".
+- **Detalle de venta:** bloques de total, saldo y ganancia; cada pieza con su saldo y botones *Abonar a esta pieza* y *Devolver*; *Cancelar venta* en el menú. Devolver o cancelar pregunta si la pieza regresa al inventario.
 
-### 12.7 Abonos
-Desde la clienta o la venta: monto, a qué se aplica (toda la deuda, una venta, una pieza), vista previa del reparto, confirmar. Ver sección 16.
+### 12.7 Abonos ✅ (Fase 2)
+Desde la cuenta de la clienta (toda la deuda), desde la venta o desde una pieza: cantidad (con botón *Todo*), forma de pago, nota y **vista previa del reparto** antes de confirmar. Un abono equivocado se **anula** con motivo y queda tachado. Ver sección 16.
 
 ### 12.8 Reportes (evaluados por utilidad real)
 
@@ -725,11 +731,13 @@ stateDiagram-v2
 ```
 
 ### 16.4 Integridad
-1. Abono, asignaciones y saldos en caché se guardan en una sola transacción.
-2. Clave de idempotencia por operación; además, aviso si se registra el mismo monto a la misma clienta en menos de 2 minutos.
+1. Abono y asignaciones se guardan en una sola transacción. Los saldos no se guardan: se calculan de líneas y asignaciones (ADR-024).
+2. Clave de idempotencia por operación: el id del abono y de la venta se genera al abrir la pantalla, así un doble toque no crea dos registros (✅ probado). *Pendiente:* aviso de mismo monto en menos de 2 minutos.
 3. No se permite asignar más que el saldo de una línea.
 4. **Corrección segura:** un abono equivocado se **anula** (queda visible tachado con motivo y fecha) y se registra el correcto. Nunca se borra.
 5. Verificación de consistencia (al iniciar y antes de respaldar): recalcula saldos desde las asignaciones y reporta diferencias.
+6. **Devoluciones y cancelaciones (implementado):** la pieza devuelta deja de cobrarse y sus asignaciones se **revierten** (`reversed_at`); el abono muestra "Devuelto a la clienta: $X". Así la deuda nunca queda negativa y el dinero devuelto queda registrado (ADR-025).
+7. **Estrategia de reparto** elegible en *Ajustes › Abonos generales* (proporcional por defecto). Ninguna pieza recibe más que su saldo y la suma es exacta al centavo (prueba de propiedad con 3,000 casos aleatorios por estrategia).
 
 ## 17. Interfaz y experiencia de usuario
 
@@ -784,6 +792,14 @@ Paleta completa en imagen: [docs/paleta.png](docs/paleta.png). El encabezado de 
 - La navegación es barra inferior en teléfono y riel lateral en tableta/horizontal (`NavigationSuiteScaffold`).
 - Única excepción: las etiquetas de la barra inferior crecen hasta ×1.3; con más, cinco etiquetas no caben y se cortarían (ADR-015).
 - Pruebas automáticas navegan toda la app con letra ×2.
+
+| Clientas | Cuenta de la clienta | Abono con vista previa |
+|---|---|---|
+| ![Clientas](docs/screenshots/customers.jpg) | ![Cuenta](docs/screenshots/customer_detail.jpg) | ![Abono](docs/screenshots/payment.jpg) |
+
+| Ventas | Nueva venta | Detalle de venta |
+|---|---|---|
+| ![Ventas](docs/screenshots/sales.jpg) | ![Nueva venta](docs/screenshots/new_sale.jpg) | ![Detalle](docs/screenshots/sale_detail.jpg) |
 
 | Inicio | Inicio, letra ×2 | Modo oscuro |
 |---|---|---|
@@ -956,7 +972,8 @@ python tools/catalog-prototype/extract.py CATALOGO.pdf carpeta_salida 3,4,5
 | **Fase 0: base del proyecto** | ✅ **Terminada** (2026-12-18) |
 | Repositorio en GitHub | ⏳ Pendiente de crear por el usuario (ver Próximos pasos) |
 | **Fase 1: productos e inventario** | ✅ **Terminada** (2026-12-18) |
-| Fase 2: clientas, ventas y abonos | ⏳ Siguiente |
+| **Fase 2: clientas, ventas y abonos** | ✅ **Terminada** (2026-12-18) |
+| Fase 3: respaldo y restauración | ⏳ Siguiente |
 
 ### Funcionalidades implementadas (Fase 0)
 
@@ -984,8 +1001,21 @@ python tools/catalog-prototype/extract.py CATALOGO.pdf carpeta_salida 3,4,5
 - **40 pruebas automáticas en verde** y lint sin errores (solo avisos intencionales de la versión de Kotlin, ADR-013).
 - **Pruebas:** dominio (dinero, precios, validación de producto y movimientos, texto), Room y repositorios (alta, códigos duplicados, movimientos, costo promedio, migración) y UI de punta a punta con Robolectric (crear producto con 3 piezas y verlo en su ficha). Una prueba de UI encontró y corrigió un error real: el campo cantidad venía con "0" y al escribir "3" quedaba "30".
 
+### Funcionalidades implementadas (Fase 2)
+
+- **Clientas** con número opcional único, teléfono, notas y **saldo anterior de la libreta**; lista con búsqueda, filtro de adeudo y "Por cobrar" total.
+- **Ventas** de contado (con o sin clienta) y a crédito (con abono inicial opcional), varias piezas, precio y descuento por pieza, forma de pago (efectivo, transferencia, tarjeta, otro), notas y folio consecutivo.
+- Cada línea guarda **copia histórica** de nombre, código, talla, precio público, precio de venta, descuento y costo.
+- **Inventario integrado:** vender descuenta existencias (movimiento *Venta #N*); devolver o cancelar puede reponerlas (movimiento *Devolución*). Las existencias se vuelven a verificar dentro de la transacción.
+- **Abonos** a una pieza, a una venta o a toda la deuda de la clienta (la venta más antigua primero, incluido el saldo de libreta), con vista previa, sin sobrepagos, idempotentes y anulables con motivo.
+- **Estados** Pendiente / Abonada / Pagada / Cancelada con color + ícono + texto.
+- **Tablero de inicio y Ventas con datos reales del mes:** por cobrar, vendido, cobrado y ganancia (solo de piezas con costo conocido; se avisa cuántas no lo tienen).
+- **Ajustes › Abonos generales:** proporcional, menor saldo primero o en orden.
+- **Base de datos v3** (5 tablas nuevas) con migración automática desde v2 probada.
+- **66 pruebas automáticas en verde** (+26): reparto de abonos con prueba de propiedad, validación de ventas y clientas, repositorio (crédito, abono a pieza y general, doble toque, sobrepago, anulación, saldo anterior, devolución, cancelación, contado sin clienta, existencias insuficientes, número duplicado) y UI de punta a punta (venta a crédito con abono inicial y abono posterior). Lint sin errores.
+
 ### Funcionalidades pendientes
-Desde la Fase 2 (clientas, ventas, abonos), según el plan de la sección 23.
+Desde la Fase 3 (respaldo cifrado y restauración), según el plan de la sección 23. De la Fase 2 quedan para después: cambiar la fecha de una venta (hoy se registra con la fecha actual), editar a mano el reparto de un abono, devolver solo algunas piezas de una línea con cantidad mayor a 1, saldo a favor de la clienta y el aviso de abono repetido en menos de 2 minutos.
 
 ## 26. Limitaciones conocidas e información pendiente
 
@@ -995,7 +1025,7 @@ Desde la Fase 2 (clientas, ventas, abonos), según el plan de la sección 23.
 2. **Vigencia del plan de carrera:** el documento es de 2018; si NICE cambió porcentajes, basta editarlos en Ajustes. Tampoco se conocen descuentos distintos por línea de producto (se cubren con el descuento por producto) ni costos de envío.
 3. **Significado del sufijo `L`** en los códigos (¿línea, lote, liquidación?).
 4. **Cómo se identifican tallas al pedir** (¿el código lleva la talla? ¿se indica aparte?).
-5. ¿La vendedora usa **número de clienta** en su libreta? ¿Qué forma de pago usan sus clientas (efectivo, transferencia)?
+5. ¿La vendedora usa **número de clienta** en su libreta? (La app lo permite como opcional.) ¿Qué formas de pago usan sus clientas? (Se incluyen efectivo, transferencia, tarjeta y otro.)
 6. Nombre definitivo y logotipo de la app.
 
 **Limitaciones técnicas conocidas:**
@@ -1009,9 +1039,9 @@ Desde la Fase 2 (clientas, ventas, abonos), según el plan de la sección 23.
 ## 27. Próximos pasos
 
 1. **Crear el repositorio privado `ventaclara` en GitHub** y conectarlo al proyecto para subir el historial.
-2. Probar la Fase 1 en el teléfono con productos reales ([docs/COMO_EJECUTAR.md](docs/COMO_EJECUTAR.md)).
+2. Probar las Fases 1 y 2 en el teléfono con productos y clientas reales ([docs/COMO_EJECUTAR.md](docs/COMO_EJECUTAR.md)).
 3. Resolver las preguntas de la sección 26 (sufijo `L`, tallas).
-4. **Fase 2:** clientas, ventas de contado y crédito, abonos individuales y generales, tablero con ventas, ganancias y por cobrar reales.
+4. **Fase 3:** respaldo cifrado con contraseña, restauración en otro teléfono, respaldo automático local y verificación de consistencia. Va antes del importador porque desde la Fase 2 la app ya guarda deudas reales.
 
 ## 28. Registro de decisiones (ADR)
 
@@ -1040,3 +1070,8 @@ Desde la Fase 2 (clientas, ventas, abonos), según el plan de la sección 23.
 | 021 | Existencia guardada en caché en `variant.stock` y actualizada en la misma transacción que el movimiento | Listas rápidas sin sumar el historial; `countInconsistentVariants` verifica que caché y movimientos coincidan |
 | 022 | Fotos copiadas a almacenamiento interno, reducidas a 1280 px JPEG | La foto no se pierde si se borra de la galería y entra en el respaldo (Fase 3) sin pesar demasiado |
 | 023 | Bloques de color (`Tone`) asignados por significado | Pedido del usuario: cada sección en un cuadro de color de la paleta; el mismo color significa siempre lo mismo |
+| 024 | Saldos **calculados** con SQL desde líneas y asignaciones, sin columnas `balance_cached` | Un saldo guardado puede desfasarse; con decenas o cientos de ventas por vendedora la consulta es instantánea. Se reconsidera si el volumen lo exige |
+| 025 | Devolver o cancelar **revierte** las asignaciones del abono (dinero devuelto a la clienta) en lugar de crear saldo a favor | Más simple de entender ("te regresé tu dinero") y la deuda nunca queda negativa; el saldo a favor queda para una fase posterior si se necesita |
+| 026 | Saldo anterior de la libreta como venta tipo `PREVIOUS_BALANCE` con una línea | Usa el mismo mecanismo de abonos; se excluye de ventas y ganancia del mes |
+| 027 | Id de venta y de abono generado al abrir la pantalla (idempotencia) | Un doble toque o un reintento no duplica dinero |
+| 028 | "Por cobrar" a todo lo ancho, arriba de vendido y ganancia | Es el dato que la vendedora consulta más; los tres bloques en dos columnas dejaban uno suelto |

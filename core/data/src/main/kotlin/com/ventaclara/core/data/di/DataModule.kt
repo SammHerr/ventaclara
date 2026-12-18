@@ -9,6 +9,8 @@ import androidx.room.Room
 import com.ventaclara.core.data.db.BrandDao
 import com.ventaclara.core.data.db.VentaClaraDatabase
 import com.ventaclara.core.data.repository.CatalogSetupRepositoryImpl
+import com.ventaclara.core.data.repository.CustomerRepositoryImpl
+import com.ventaclara.core.data.repository.SalesRepositoryImpl
 import com.ventaclara.core.data.repository.Clock
 import com.ventaclara.core.data.repository.IdGenerator
 import com.ventaclara.core.data.repository.InventoryRepositoryImpl
@@ -17,6 +19,8 @@ import com.ventaclara.core.data.repository.ProductRepositoryImpl
 import com.ventaclara.core.data.repository.SystemClock
 import com.ventaclara.core.data.repository.UuidGenerator
 import com.ventaclara.core.domain.CatalogSetupRepository
+import com.ventaclara.core.domain.CustomerRepository
+import com.ventaclara.core.domain.SalesRepository
 import com.ventaclara.core.domain.InventoryRepository
 import com.ventaclara.core.domain.PricingRepository
 import com.ventaclara.core.domain.ProductRepository
@@ -63,4 +67,6 @@ abstract class RepositoryModule {
     @Binds @Singleton abstract fun pricing(impl: PricingRepositoryImpl): PricingRepository
     @Binds @Singleton abstract fun products(impl: ProductRepositoryImpl): ProductRepository
     @Binds @Singleton abstract fun inventory(impl: InventoryRepositoryImpl): InventoryRepository
+    @Binds @Singleton abstract fun customers(impl: CustomerRepositoryImpl): CustomerRepository
+    @Binds @Singleton abstract fun sales(impl: SalesRepositoryImpl): SalesRepository
 }

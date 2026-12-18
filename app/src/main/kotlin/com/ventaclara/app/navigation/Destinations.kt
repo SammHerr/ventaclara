@@ -31,6 +31,12 @@ import kotlinx.serialization.Serializable
 @Serializable data class ProductDetailRoute(val productId: String)
 /** `productId` nulo = producto nuevo. */
 @Serializable data class ProductEditorRoute(val productId: String? = null)
+@Serializable data class CustomerDetailRoute(val customerId: String)
+/** `customerId` nulo = clienta nueva. */
+@Serializable data class CustomerEditorRoute(val customerId: String? = null)
+@Serializable data class SaleDetailRoute(val saleId: String)
+/** `customerId` opcional: la venta se abre ya con la clienta elegida. */
+@Serializable data class NewSaleRoute(val customerId: String? = null)
 
 /**
  * Las cinco secciones de la barra de navegación principal.

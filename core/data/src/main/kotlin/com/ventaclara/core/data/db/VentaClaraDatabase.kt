@@ -15,7 +15,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * 3. Confirmar el JSON nuevo de `core/data/schemas/` en Git.
  *
  * Historial: v1 (Fase 0) marcas · v2 (Fase 1) categorías, niveles de descuento,
- * productos, variantes y movimientos de inventario.
+ * productos, variantes y movimientos de inventario · v3 (Fase 2) clientas, ventas,
+ * líneas de venta, pagos y asignaciones de pago.
  */
 @Database(
     entities = [
@@ -26,10 +27,18 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ProductEntity::class,
         VariantEntity::class,
         InventoryMovementEntity::class,
+        CustomerEntity::class,
+        SaleEntity::class,
+        SaleLineEntity::class,
+        PaymentEntity::class,
+        PaymentAllocationEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2, spec = VentaClaraDatabase.Migration1To2::class)],
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2, spec = VentaClaraDatabase.Migration1To2::class),
+        AutoMigration(from = 2, to = 3),
+    ],
 )
 abstract class VentaClaraDatabase : RoomDatabase() {
     abstract fun brandDao(): BrandDao
@@ -38,6 +47,9 @@ abstract class VentaClaraDatabase : RoomDatabase() {
     abstract fun productDao(): ProductDao
     abstract fun variantDao(): VariantDao
     abstract fun movementDao(): MovementDao
+    abstract fun customerDao(): CustomerDao
+    abstract fun saleDao(): SaleDao
+    abstract fun paymentDao(): PaymentDao
 
     /** Al pasar de v1 a v2 se cargan los niveles de NICE y las categorías base. */
     class Migration1To2 : AutoMigrationSpec {

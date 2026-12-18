@@ -2,6 +2,7 @@ package com.ventaclara.app.feature.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -10,14 +11,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.TrendingUp
-import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AddShoppingCart
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.RemoveShoppingCart
-import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -47,26 +46,35 @@ import com.ventaclara.core.designsystem.component.SectionHeader
 import com.ventaclara.core.designsystem.component.StatCard
 import com.ventaclara.core.designsystem.theme.Tone
 import com.ventaclara.core.designsystem.theme.colors
-import com.ventaclara.core.domain.inventory.InventorySummary
+import com.ventaclara.app.feature.sales.MonthTiles
 
 @Composable
 fun HomeScreen(
     onOpenInventory: () -> Unit = {},
+    onOpenSales: () -> Unit = {},
+    onOpenCustomers: () -> Unit = {},
     onAddProduct: () -> Unit = {},
+    onNewSale: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
-    val summary by viewModel.inventory.collectAsStateWithLifecycle()
-    HomeContent(summary, onOpenInventory, onAddProduct)
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    HomeContent(state, onOpenInventory, onOpenCustomers, onAddProduct, onNewSale)
 }
 
 /**
  * Tablero de inicio: cada indicador en un bloque de color de la paleta.
- * Los de ventas y cobranza muestran "—" hasta la Fase 2: no se muestran datos inventados.
+ * Ventas, ganancia y cobranza del mes salen de las ventas registradas (Fase 2).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeContent(summary: InventorySummary?, onOpenInventory: () -> Unit, onAddProduct: () -> Unit) {
-    val s = summary ?: InventorySummary.EMPTY
+fun HomeContent(
+    state: HomeUiState,
+    onOpenInventory: () -> Unit,
+    onOpenCustomers: () -> Unit,
+    onAddProduct: () -> Unit,
+    onNewSale: () -> Unit,
+) {
+    val s = state.inventory
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) }) { padding ->
         Column(
             modifier = Modifier
@@ -80,23 +88,24 @@ fun HomeContent(summary: InventorySummary?, onOpenInventory: () -> Unit, onAddPr
                 title = stringResource(R.string.home_greeting),
                 subtitle = stringResource(R.string.home_subtitle),
             ) {
-                FilledTonalButton(onClick = onAddProduct, modifier = Modifier.padding(top = 8.dp)) {
-                    Icon(Icons.Outlined.Add, null)
-                    Text(stringResource(R.string.inventory_add_product), Modifier.padding(start = 6.dp))
+                FlowRow(
+                    modifier = Modifier.padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    FilledTonalButton(onClick = onNewSale) {
+                        Icon(Icons.Outlined.AddShoppingCart, null)
+                        Text(stringResource(R.string.home_new_sale), Modifier.padding(start = 6.dp))
+                    }
+                    FilledTonalButton(onClick = onAddProduct) {
+                        Icon(Icons.Outlined.Add, null)
+                        Text(stringResource(R.string.inventory_add_product), Modifier.padding(start = 6.dp))
+                    }
                 }
             }
 
             SectionHeader(stringResource(R.string.home_section_business))
-            val noData = stringResource(R.string.home_stat_empty_value)
-            val soon = stringResource(R.string.home_stat_phase2)
-            ResponsiveTiles(
-                minTileWidth = 160.dp,
-                tiles = listOf(
-                    { m -> StatCard(stringResource(R.string.home_stat_receivable), noData, Icons.Outlined.AccountBalanceWallet, Tone.PLUM, m, soon) },
-                    { m -> StatCard(stringResource(R.string.home_stat_sold_month), noData, Icons.Outlined.Savings, Tone.GOLD, m, soon) },
-                    { m -> StatCard(stringResource(R.string.home_stat_profit_month), noData, Icons.AutoMirrored.Outlined.TrendingUp, Tone.TEAL, m, soon) },
-                ),
-            )
+            MonthTiles(state.month, state.receivables, onOpenReceivables = onOpenCustomers)
 
             SectionHeader(stringResource(R.string.home_section_inventory))
             ResponsiveTiles(
@@ -126,7 +135,7 @@ fun HomeContent(summary: InventorySummary?, onOpenInventory: () -> Unit, onAddPr
             if (s.productCount == 0) {
                 SectionHeader(stringResource(R.string.home_section_getting_started))
                 StepCard(Icons.Outlined.Inventory2, R.string.home_step_inventory_title, R.string.home_step_inventory_body, Tone.LAVENDER, null)
-                StepCard(Icons.Outlined.People, R.string.home_step_customers_title, R.string.home_step_customers_body, Tone.PLUM, 2)
+                StepCard(Icons.Outlined.People, R.string.home_step_customers_title, R.string.home_step_customers_body, Tone.PLUM, null)
                 StepCard(Icons.Outlined.AutoStories, R.string.home_step_catalog_title, R.string.home_step_catalog_body, Tone.GOLD, 4)
             }
         }

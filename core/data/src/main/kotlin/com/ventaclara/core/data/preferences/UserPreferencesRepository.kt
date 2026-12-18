@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.ventaclara.core.domain.sales.AllocationStrategy
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -27,7 +28,18 @@ class UserPreferencesRepository @Inject constructor(
         dataStore.edit { it[APPEARANCE] = value.name }
     }
 
+    /** Cómo se reparte un abono general entre las piezas (README §16.2). */
+    val allocationStrategy: Flow<AllocationStrategy> = dataStore.data.map { prefs ->
+        prefs[ALLOCATION]?.let { stored -> AllocationStrategy.entries.firstOrNull { it.name == stored } }
+            ?: AllocationStrategy.PROPORTIONAL
+    }
+
+    suspend fun setAllocationStrategy(value: AllocationStrategy) {
+        dataStore.edit { it[ALLOCATION] = value.name }
+    }
+
     private companion object {
         val APPEARANCE = stringPreferencesKey("appearance")
+        val ALLOCATION = stringPreferencesKey("allocation_strategy")
     }
 }

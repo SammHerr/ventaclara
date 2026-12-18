@@ -46,6 +46,7 @@ import com.ventaclara.core.domain.pricing.DiscountTier
 import com.ventaclara.core.domain.pricing.SellerBrandSettings
 import com.ventaclara.app.BuildConfigInfo
 import com.ventaclara.app.R
+import com.ventaclara.core.domain.sales.AllocationStrategy
 import com.ventaclara.core.data.preferences.AppearancePreference
 
 @Composable
@@ -53,9 +54,13 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
     val appearance by viewModel.appearance.collectAsStateWithLifecycle()
     val tiers by viewModel.tiers.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val allocation by viewModel.allocation.collectAsStateWithLifecycle()
     SettingsContent(
         appearance = appearance, onAppearanceChange = viewModel::setAppearance, onBack = onBack,
-        discount = { DiscountSection(tiers, settings, viewModel::selectTier, viewModel::setCustomDiscount) },
+        discount = {
+            DiscountSection(tiers, settings, viewModel::selectTier, viewModel::setCustomDiscount)
+            AllocationSection(allocation, viewModel::setAllocation)
+        },
     )
 }
 
@@ -194,6 +199,40 @@ private fun DiscountSection(
                 ) { Text(stringResource(R.string.action_apply)) }
             }
             Text(stringResource(R.string.settings_discount_source), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+/** Cómo se reparte un abono general entre las piezas de una venta (README §16.2). */
+@Composable
+private fun AllocationSection(selected: AllocationStrategy, onSelect: (AllocationStrategy) -> Unit) {
+    Text(
+        stringResource(R.string.settings_allocation_title),
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.padding(top = 16.dp).semantics { heading() },
+    )
+    Text(
+        stringResource(R.string.settings_allocation_body),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Column(Modifier.selectableGroup().padding(bottom = 16.dp)) {
+        listOf(
+            AllocationStrategy.PROPORTIONAL to R.string.allocation_proportional,
+            AllocationStrategy.SMALLEST_FIRST to R.string.allocation_smallest,
+            AllocationStrategy.IN_ORDER to R.string.allocation_in_order,
+        ).forEach { (option, label) ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .selectable(selected = option == selected, onClick = { onSelect(option) }, role = Role.RadioButton),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                RadioButton(selected = option == selected, onClick = null)
+                Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
+            }
         }
     }
 }

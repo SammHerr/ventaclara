@@ -5,8 +5,6 @@ import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.LocalShipping
-import androidx.compose.material.icons.outlined.People
-import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
@@ -37,6 +35,12 @@ import com.ventaclara.app.feature.inventory.ProductDetailScreen
 import com.ventaclara.app.feature.inventory.ProductEditorScreen
 import androidx.navigation.toRoute
 import com.ventaclara.app.feature.more.MoreScreen
+import com.ventaclara.app.feature.customers.CustomerDetailScreen
+import com.ventaclara.app.feature.customers.CustomerEditorScreen
+import com.ventaclara.app.feature.customers.CustomersScreen
+import com.ventaclara.app.feature.sales.NewSaleScreen
+import com.ventaclara.app.feature.sales.SaleDetailScreen
+import com.ventaclara.app.feature.sales.SalesScreen
 import com.ventaclara.app.feature.settings.SettingsScreen
 
 /**
@@ -76,7 +80,10 @@ fun VentaClaraApp(
             composable<HomeRoute> {
                 HomeScreen(
                     onOpenInventory = { navController.navigateToTopLevel(TopLevelDestination.INVENTORY) },
+                    onOpenSales = { navController.navigateToTopLevel(TopLevelDestination.SALES) },
+                    onOpenCustomers = { navController.navigateToTopLevel(TopLevelDestination.CUSTOMERS) },
                     onAddProduct = { navController.navigate(ProductEditorRoute()) },
+                    onNewSale = { navController.navigate(NewSaleRoute()) },
                 )
             }
             composable<InventoryRoute> {
@@ -103,21 +110,48 @@ fun VentaClaraApp(
                 )
             }
             composable<SalesRoute> {
-                ComingSoonScreen(
-                    title = stringResource(R.string.nav_sales),
-                    icon = Icons.Outlined.ShoppingBag,
-                    headline = stringResource(R.string.sales_empty_title),
-                    body = stringResource(R.string.sales_empty_body),
-                    phase = 2,
+                SalesScreen(
+                    onOpenSale = { navController.navigate(SaleDetailRoute(it)) },
+                    onNewSale = { navController.navigate(NewSaleRoute()) },
                 )
             }
             composable<CustomersRoute> {
-                ComingSoonScreen(
-                    title = stringResource(R.string.nav_customers),
-                    icon = Icons.Outlined.People,
-                    headline = stringResource(R.string.customers_empty_title),
-                    body = stringResource(R.string.customers_empty_body),
-                    phase = 2,
+                CustomersScreen(
+                    onOpenCustomer = { navController.navigate(CustomerDetailRoute(it)) },
+                    onAddCustomer = { navController.navigate(CustomerEditorRoute()) },
+                )
+            }
+            composable<CustomerDetailRoute> {
+                CustomerDetailScreen(
+                    onBack = navController::popBackStack,
+                    onEdit = { navController.navigate(CustomerEditorRoute(it)) },
+                    onNewSale = { navController.navigate(NewSaleRoute(it)) },
+                    onOpenSale = { navController.navigate(SaleDetailRoute(it)) },
+                )
+            }
+            composable<CustomerEditorRoute> {
+                CustomerEditorScreen(
+                    onBack = navController::popBackStack,
+                    onSaved = { id ->
+                        val creating = it.toRoute<CustomerEditorRoute>().customerId == null
+                        navController.popBackStack()
+                        if (creating) navController.navigate(CustomerDetailRoute(id))
+                    },
+                )
+            }
+            composable<NewSaleRoute> {
+                NewSaleScreen(
+                    onBack = navController::popBackStack,
+                    onSaved = { id ->
+                        navController.popBackStack()
+                        navController.navigate(SaleDetailRoute(id))
+                    },
+                )
+            }
+            composable<SaleDetailRoute> {
+                SaleDetailScreen(
+                    onBack = navController::popBackStack,
+                    onOpenCustomer = { navController.navigate(CustomerDetailRoute(it)) { launchSingleTop = true } },
                 )
             }
             composable<MoreRoute> {

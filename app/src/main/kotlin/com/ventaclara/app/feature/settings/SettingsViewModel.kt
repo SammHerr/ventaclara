@@ -9,6 +9,7 @@ import com.ventaclara.core.domain.PricingRepository
 import com.ventaclara.core.domain.pricing.BasisPoints
 import com.ventaclara.core.domain.pricing.DiscountTier
 import com.ventaclara.core.domain.pricing.SellerBrandSettings
+import com.ventaclara.core.domain.sales.AllocationStrategy
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +33,13 @@ class SettingsViewModel @Inject constructor(
 
     val settings: StateFlow<SellerBrandSettings?> = pricing.observeSettings(brandId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val allocation: StateFlow<AllocationStrategy> = preferences.allocationStrategy
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AllocationStrategy.PROPORTIONAL)
+
+    fun setAllocation(value: AllocationStrategy) {
+        viewModelScope.launch { preferences.setAllocationStrategy(value) }
+    }
 
     fun setAppearance(value: AppearancePreference) {
         viewModelScope.launch { preferences.setAppearance(value) }

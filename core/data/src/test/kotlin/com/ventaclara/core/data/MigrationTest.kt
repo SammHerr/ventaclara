@@ -41,5 +41,20 @@ class MigrationTest {
         db.query("SELECT COUNT(*) FROM category").use { it.moveToFirst(); assertThat(it.getInt(0)).isGreaterThan(0) }
     }
 
+    @Test
+    fun `de v2 a v3 conserva productos y crea tablas de ventas`() {
+        helper.createDatabase(DB, 2).apply {
+            execSQL(
+                "INSERT INTO product (id, brand_id, category_id, name, catalog_code, description, public_price_cents, " +
+                    "discount_bp, sale_price_cents, photo_path, notes, search_text, created_at, updated_at) VALUES " +
+                    "('p1', 'brand-nice', NULL, 'Collar', '1026031', NULL, 84900, NULL, NULL, NULL, NULL, 'collar', 1, 1)",
+            )
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(DB, 3, true)
+        db.query("SELECT COUNT(*) FROM product").use { it.moveToFirst(); assertThat(it.getInt(0)).isEqualTo(1) }
+        db.query("SELECT COUNT(*) FROM sale").use { it.moveToFirst(); assertThat(it.getInt(0)).isEqualTo(0) }
+    }
+
     private companion object { const val DB = "migration-test" }
 }

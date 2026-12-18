@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos de la Fase 2: clientas, ventas y abonos. Lenguaje de la libreta: "Debe", "Abonó", "Pagado". -->
+<resources>
+    <!-- Clientas -->
+    <string name="customers_title">Clientas</string>
+    <string name="customers_add">Nueva clienta</string>
+    <string name="customers_search_hint">Buscar por nombre, número o teléfono</string>
+    <string name="customers_filter_debt">Con adeudo</string>
+    <plurals name="customers_with_debt">
+        <item quantity="one">%d clienta te debe</item>
+        <item quantity="other">%d clientas te deben</item>
+    </plurals>
+    <string name="customers_none_with_debt">Nadie te debe</string>
+    <string name="customers_empty_message">Agrega a tus clientas para llevar sus compras y abonos. Si ya te debían, anota su saldo de la libreta.</string>
+    <string name="customers_no_results">Ninguna clienta coincide con la búsqueda.</string>
+    <string name="customer_number">Clienta #%1$s</string>
+
+    <string name="customer_new_title">Nueva clienta</string>
+    <string name="customer_edit_title">Editar clienta</string>
+    <string name="customer_field_name">Nombre</string>
+    <string name="customer_field_number">Número de clienta (opcional)</string>
+    <string name="customer_field_number_help">El número que usas en tu libreta, si tienes uno.</string>
+    <string name="customer_field_phone">Teléfono (opcional)</string>
+    <string name="customer_field_notes">Notas (opcional)</string>
+    <string name="customer_field_previous">Saldo anterior (opcional)</string>
+    <string name="customer_field_previous_help">Lo que ya te debía en la libreta. Se anota como "Saldo de libreta".</string>
+    <string name="error_customer_name">Escribe el nombre de la clienta.</string>
+    <string name="error_customer_name_long">El nombre es demasiado largo.</string>
+    <string name="error_customer_phone">Revisa el teléfono: solo números, espacios, + o guiones.</string>
+    <string name="error_customer_number">Ya hay otra clienta con ese número.</string>
+    <string name="error_amount">Escribe una cantidad válida, por ejemplo 250 o 250.50.</string>
+
+    <string name="customer_owes">Debe</string>
+    <string name="customer_up_to_date">Al corriente</string>
+    <string name="customer_up_to_date_help">No tiene saldo pendiente.</string>
+    <plurals name="customer_open_sales">
+        <item quantity="one">%d venta pendiente</item>
+        <item quantity="other">%d ventas pendientes</item>
+    </plurals>
+    <string name="customer_new_sale">Nueva venta</string>
+    <string name="customer_pay">Registrar abono</string>
+    <string name="customer_sales">Compras</string>
+    <string name="customer_payments">Abonos</string>
+    <string name="customer_no_sales">Todavía no tiene compras.</string>
+    <string name="customer_no_payments">Todavía no ha abonado.</string>
+
+    <!-- Ventas -->
+    <string name="sales_title">Ventas</string>
+    <string name="sales_add">Nueva venta</string>
+    <string name="sales_filter_open">Pendientes de pago</string>
+    <string name="sales_collected_month">Cobrado este mes: %1$s</string>
+    <plurals name="sales_count_month">
+        <item quantity="one">%d venta</item>
+        <item quantity="other">%d ventas</item>
+    </plurals>
+    <plurals name="sales_lines_without_cost">
+        <item quantity="one">%d pieza vendida sin costo no se cuenta en la ganancia.</item>
+        <item quantity="other">%d piezas vendidas sin costo no se cuentan en la ganancia.</item>
+    </plurals>
+    <string name="sales_empty_message">Registra tu primera venta. El inventario se descuenta solo y, si es a crédito, la deuda queda en la cuenta de la clienta.</string>
+    <string name="sales_no_open">No hay ventas pendientes de pago.</string>
+    <string name="sale_folio">Venta #%1$d</string>
+    <string name="sale_walk_in">Sin clienta</string>
+    <string name="sale_type_cash">Contado</string>
+    <string name="sale_type_credit">Crédito</string>
+    <string name="sale_type_previous">Saldo de libreta</string>
+    <string name="sale_status_pending">Pendiente</string>
+    <string name="sale_status_partial">Abonada</string>
+    <string name="sale_status_paid">Pagada</string>
+    <string name="sale_status_cancelled">Cancelada</string>
+    <plurals name="pieces_count">
+        <item quantity="one">%d pieza</item>
+        <item quantity="other">%d piezas</item>
+    </plurals>
+
+    <!-- Nueva venta -->
+    <string name="new_sale_title">Nueva venta</string>
+    <string name="new_sale_customer">Clienta</string>
+    <string name="new_sale_choose_customer">Elegir clienta</string>
+    <string name="new_sale_no_customer">Sin clienta (solo contado)</string>
+    <string name="new_sale_pieces">Piezas</string>
+    <string name="new_sale_add_piece">Agregar pieza</string>
+    <string name="new_sale_no_pieces">Agrega las piezas que se lleva la clienta.</string>
+    <string name="new_sale_price">Precio</string>
+    <string name="new_sale_discount">Descuento</string>
+    <string name="new_sale_remove">Quitar pieza</string>
+    <string name="new_sale_available">Hay %1$d</string>
+    <string name="new_sale_payment">Forma de pago</string>
+    <string name="new_sale_initial_payment">Abono inicial (opcional)</string>
+    <string name="new_sale_initial_help">Lo que te da hoy. El resto queda como deuda.</string>
+    <string name="new_sale_total">Total</string>
+    <string name="new_sale_profit">Ganancia estimada</string>
+    <string name="new_sale_owes_after">Quedará debiendo %1$s</string>
+    <string name="new_sale_notes">Notas (opcional)</string>
+    <string name="new_sale_confirm">Registrar venta</string>
+    <string name="new_sale_credit_needs_customer">Para vender a crédito elige una clienta.</string>
+    <string name="picker_title">Elige la pieza</string>
+    <string name="picker_search">Buscar por nombre o código</string>
+    <string name="picker_empty">No hay productos con existencias que coincidan.</string>
+    <string name="picker_variant">¿Qué talla o color?</string>
+    <string name="error_sale_no_lines">Agrega al menos una pieza.</string>
+    <string name="error_sale_quantity">La cantidad debe ser mayor que cero.</string>
+    <string name="error_sale_price">El precio no puede ser negativo.</string>
+    <string name="error_sale_discount">El descuento no puede ser mayor que el precio.</string>
+    <plurals name="error_sale_stock">
+        <item quantity="one">Solo hay %d pieza.</item>
+        <item quantity="other">Solo hay %d piezas.</item>
+    </plurals>
+    <string name="error_sale_payment">El abono inicial no puede ser mayor que el total.</string>
+
+    <string name="method_cash">Efectivo</string>
+    <string name="method_transfer">Transferencia</string>
+    <string name="method_card">Tarjeta</string>
+    <string name="method_other">Otro</string>
+
+    <!-- Detalle de venta -->
+    <string name="sale_total">Total</string>
+    <string name="sale_balance">Saldo</string>
+    <string name="sale_profit">Ganancia</string>
+    <string name="sale_pay">Abonar a la venta</string>
+    <string name="sale_line_pay">Abonar a esta pieza</string>
+    <string name="sale_line_return">Devolver</string>
+    <string name="sale_line_returned">Devuelta</string>
+    <string name="sale_line_detail">%1$d × %2$s</string>
+    <string name="sale_line_discount">Descuento %1$s</string>
+    <string name="sale_line_paid">Abonado %1$s</string>
+    <string name="sale_cancel">Cancelar venta</string>
+    <string name="sale_cancel_title">¿Cancelar la venta completa?</string>
+    <string name="sale_cancel_body">Las piezas dejan de cobrarse y sus abonos se marcan como devueltos a la clienta. Nada se borra: la venta queda visible como cancelada.</string>
+    <string name="sale_return_title">¿Devolver %1$s?</string>
+    <string name="sale_return_body">La pieza deja de cobrarse y lo abonado a ella se marca como devuelto a la clienta.</string>
+    <string name="sale_restock">Regresar la pieza al inventario</string>
+    <string name="sale_confirm_return">Devolver</string>
+    <string name="sale_confirm_cancel">Cancelar venta</string>
+    <string name="sale_keep">No, conservar</string>
+    <string name="sale_notes">Notas: %1$s</string>
+    <string name="sale_payments">Abonos de esta venta</string>
+    <string name="sale_open_customer">Ver cuenta de la clienta</string>
+
+    <!-- Abonos -->
+    <string name="payment_title_customer">Abono a la cuenta</string>
+    <string name="payment_title_sale">Abono a la venta</string>
+    <string name="payment_title_line">Abono a una pieza</string>
+    <string name="payment_due">Debe %1$s</string>
+    <string name="payment_amount">Cantidad que abona</string>
+    <string name="payment_all">Todo (%1$s)</string>
+    <string name="payment_note">Nota (opcional)</string>
+    <string name="payment_preview">Así se aplicará</string>
+    <string name="payment_preview_line">%1$s · Venta #%2$d</string>
+    <string name="payment_confirm">Registrar abono</string>
+    <string name="error_payment_zero">Escribe cuánto abona.</string>
+    <string name="error_payment_exceeds">No puede abonar más de lo que debe (%1$s).</string>
+    <string name="error_payment_nothing">No hay saldo pendiente.</string>
+    <string name="payment_voided">Anulado: %1$s</string>
+    <string name="payment_refunded">Devuelto a la clienta: %1$s</string>
+    <string name="payment_void">Anular abono</string>
+    <string name="payment_void_title">¿Anular este abono?</string>
+    <string name="payment_void_body">El abono queda tachado con el motivo y la deuda regresa. Úsalo si se capturó por error.</string>
+    <string name="payment_void_reason">Motivo</string>
+    <string name="payment_void_confirm">Anular</string>
+    <string name="payment_with_sale">%1$s · %2$s</string>
+
+    <string name="filter_all_fem">Todas</string>
+
+    <!-- Ajustes -->
+    <string name="settings_allocation_title">Abonos generales</string>
+    <string name="settings_allocation_body">Cuando una clienta abona a una venta con varias piezas, ¿cómo se reparte?</string>
+    <string name="allocation_proportional">Proporcional a lo que debe cada pieza (recomendado)</string>
+    <string name="allocation_smallest">Primero la pieza con menor saldo</string>
+    <string name="allocation_in_order">En el orden en que se vendieron</string>
+
+    <!-- Inicio -->
+    <string name="home_new_sale">Nueva venta</string>
+</resources>
