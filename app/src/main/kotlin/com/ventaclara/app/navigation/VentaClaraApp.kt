@@ -3,7 +3,6 @@ package com.ventaclara.app.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.CloudUpload
-import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.People
@@ -19,6 +18,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -30,6 +32,10 @@ import androidx.navigation.compose.rememberNavController
 import com.ventaclara.app.R
 import com.ventaclara.app.feature.common.ComingSoonScreen
 import com.ventaclara.app.feature.home.HomeScreen
+import com.ventaclara.app.feature.inventory.InventoryScreen
+import com.ventaclara.app.feature.inventory.ProductDetailScreen
+import com.ventaclara.app.feature.inventory.ProductEditorScreen
+import androidx.navigation.toRoute
 import com.ventaclara.app.feature.more.MoreScreen
 import com.ventaclara.app.feature.settings.SettingsScreen
 
@@ -67,14 +73,33 @@ fun VentaClaraApp(
         },
     ) {
         NavHost(navController = navController, startDestination = HomeRoute) {
-            composable<HomeRoute> { HomeScreen() }
-            composable<CatalogRoute> {
-                ComingSoonScreen(
-                    title = stringResource(R.string.nav_catalog),
-                    icon = Icons.Outlined.AutoStories,
-                    headline = stringResource(R.string.catalog_empty_title),
-                    body = stringResource(R.string.catalog_empty_body),
-                    phase = 4,
+            composable<HomeRoute> {
+                HomeScreen(
+                    onOpenInventory = { navController.navigateToTopLevel(TopLevelDestination.INVENTORY) },
+                    onAddProduct = { navController.navigate(ProductEditorRoute()) },
+                )
+            }
+            composable<InventoryRoute> {
+                InventoryScreen(
+                    onOpenProduct = { navController.navigate(ProductDetailRoute(it)) },
+                    onAddProduct = { navController.navigate(ProductEditorRoute()) },
+                )
+            }
+            composable<ProductDetailRoute> {
+                ProductDetailScreen(
+                    onBack = navController::popBackStack,
+                    onEdit = { navController.navigate(ProductEditorRoute(it)) },
+                )
+            }
+            composable<ProductEditorRoute> {
+                ProductEditorScreen(
+                    onBack = navController::popBackStack,
+                    onSaved = { id ->
+                        // Al crear, se abre la ficha del producto nuevo; al editar, se regresa a la ficha.
+                        val creating = it.toRoute<ProductEditorRoute>().productId == null
+                        navController.popBackStack()
+                        if (creating) navController.navigate(ProductDetailRoute(id))
+                    },
                 )
             }
             composable<SalesRoute> {
@@ -97,20 +122,20 @@ fun VentaClaraApp(
             }
             composable<MoreRoute> {
                 MoreScreen(
-                    onOpenInventory = { navController.navigate(InventoryRoute) },
+                    onOpenCatalog = { navController.navigate(CatalogRoute) },
                     onOpenOrders = { navController.navigate(OrdersRoute) },
                     onOpenReports = { navController.navigate(ReportsRoute) },
                     onOpenBackup = { navController.navigate(BackupRoute) },
                     onOpenSettings = { navController.navigate(SettingsRoute) },
                 )
             }
-            composable<InventoryRoute> {
+            composable<CatalogRoute> {
                 ComingSoonScreen(
-                    title = stringResource(R.string.inventory_title),
-                    icon = Icons.Outlined.Inventory2,
-                    headline = stringResource(R.string.inventory_title),
-                    body = stringResource(R.string.inventory_empty_body),
-                    phase = 1,
+                    title = stringResource(R.string.nav_catalog),
+                    icon = Icons.Outlined.AutoStories,
+                    headline = stringResource(R.string.catalog_empty_title),
+                    body = stringResource(R.string.catalog_empty_body),
+                    phase = 4,
                     onBack = navController::popBackStack,
                 )
             }
@@ -159,7 +184,15 @@ private fun NavLabel(text: String) {
     val density = LocalDensity.current
     val capped = density.fontScale.coerceAtMost(MAX_NAV_LABEL_FONT_SCALE)
     CompositionLocalProvider(LocalDensity provides Density(density.density, capped)) {
-        Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // Si aun así no cabe (p. ej. "Inventario" en pantallas angostas), la letra se reduce un poco
+        // en lugar de cortar la palabra.
+        Text(
+            text,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Clip,
+            autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize),
+        )
     }
 }
 

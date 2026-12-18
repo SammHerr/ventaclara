@@ -31,6 +31,19 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.KeyboardType
+import com.ventaclara.app.feature.common.FormField
+import com.ventaclara.core.designsystem.theme.Tone
+import com.ventaclara.core.designsystem.theme.colors
+import com.ventaclara.core.domain.pricing.BasisPoints
+import com.ventaclara.core.domain.pricing.DiscountTier
+import com.ventaclara.core.domain.pricing.SellerBrandSettings
 import com.ventaclara.app.BuildConfigInfo
 import com.ventaclara.app.R
 import com.ventaclara.core.data.preferences.AppearancePreference
@@ -38,7 +51,12 @@ import com.ventaclara.core.data.preferences.AppearancePreference
 @Composable
 fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val appearance by viewModel.appearance.collectAsStateWithLifecycle()
-    SettingsContent(appearance = appearance, onAppearanceChange = viewModel::setAppearance, onBack = onBack)
+    val tiers by viewModel.tiers.collectAsStateWithLifecycle()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    SettingsContent(
+        appearance = appearance, onAppearanceChange = viewModel::setAppearance, onBack = onBack,
+        discount = { DiscountSection(tiers, settings, viewModel::selectTier, viewModel::setCustomDiscount) },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,6 +65,7 @@ fun SettingsContent(
     appearance: AppearancePreference,
     onAppearanceChange: (AppearancePreference) -> Unit,
     onBack: () -> Unit,
+    discount: @Composable () -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -67,6 +86,7 @@ fun SettingsContent(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            discount()
             Text(
                 stringResource(R.string.settings_appearance),
                 style = MaterialTheme.typography.titleMedium,
@@ -119,4 +139,61 @@ private fun AppearancePreference.label(): Int = when (this) {
     AppearancePreference.SYSTEM -> R.string.settings_appearance_system
     AppearancePreference.LIGHT -> R.string.settings_appearance_light
     AppearancePreference.DARK -> R.string.settings_appearance_dark
+}
+
+/**
+ * "Mi descuento NICE": la vendedora elige su nivel del plan de carrera o escribe
+ * un descuento propio. Con eso la app sugiere el costo de cada pieza.
+ */
+@Composable
+private fun DiscountSection(
+    tiers: List<DiscountTier>,
+    settings: SellerBrandSettings?,
+    onSelectTier: (String?) -> Unit,
+    onCustom: (BasisPoints?) -> Unit,
+) {
+    var custom by remember(settings?.customDiscount) {
+        mutableStateOf(settings?.customDiscount?.let { (it.value / 100.0).toString().removeSuffix(".0") }.orEmpty())
+    }
+    val tone = Tone.GOLD.colors()
+    Card(
+        colors = CardDefaults.cardColors(containerColor = tone.container, contentColor = tone.onContainer),
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.settings_discount_title), style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() })
+            Text(stringResource(R.string.settings_discount_body), style = MaterialTheme.typography.bodyMedium)
+            Column(Modifier.selectableGroup()) {
+                tiers.forEach { tier ->
+                    val selected = settings?.customDiscount == null && settings?.tierId == tier.id
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                            .selectable(selected = selected, onClick = { onSelectTier(tier.id) }, role = Role.RadioButton),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        RadioButton(selected = selected, onClick = null)
+                        Column(Modifier.weight(1f)) {
+                            Text("${tier.name} · ${tier.discount.format()}", style = MaterialTheme.typography.bodyLarge)
+                            tier.requirement?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                        }
+                    }
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FormField(
+                    custom, { custom = it }, stringResource(R.string.settings_discount_custom),
+                    keyboardType = KeyboardType.Decimal, suffix = "%", modifier = Modifier.weight(1f),
+                    error = if (custom.isNotBlank() && BasisPoints.parse(custom) == null) stringResource(R.string.error_discount) else null,
+                )
+                TextButton(
+                    enabled = custom.isBlank() || BasisPoints.parse(custom) != null,
+                    onClick = { onCustom(BasisPoints.parse(custom).takeIf { custom.isNotBlank() }) },
+                ) { Text(stringResource(R.string.action_apply)) }
+            }
+            Text(stringResource(R.string.settings_discount_source), style = MaterialTheme.typography.bodySmall)
+        }
+    }
 }

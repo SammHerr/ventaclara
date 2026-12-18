@@ -4,7 +4,8 @@
 
     <!-- Navegación principal -->
     <string name="nav_home">Inicio</string>
-    <string name="nav_catalog">Catálogo</string>
+    <string name="nav_catalog">Catálogos</string>
+    <string name="nav_inventory">Inventario</string>
     <string name="nav_sales">Ventas</string>
     <string name="nav_customers">Clientas</string>
     <string name="nav_more">Más</string>
@@ -12,13 +13,12 @@
 
     <!-- Inicio -->
     <string name="home_greeting">¡Hola!</string>
-    <string name="home_subtitle">Este es el resumen de tu negocio.</string>
-    <string name="home_section_summary">Resumen</string>
+    <string name="home_subtitle">Así va tu negocio hoy.</string>
     <string name="home_stat_receivable">Por cobrar</string>
     <string name="home_stat_sold_month">Vendido este mes</string>
     <string name="home_stat_profit_month">Ganancia del mes</string>
     <string name="home_stat_out_of_stock">Agotados</string>
-    <string name="home_stat_no_data">Sin datos todavía</string>
+    <string name="home_stat_phase2">Disponible al registrar ventas (Fase 2)</string>
     <string name="home_stat_empty_value">—</string>
     <string name="home_section_getting_started">Primeros pasos</string>
     <string name="home_step_inventory_title">Registra tu inventario</string>
@@ -37,7 +37,7 @@
     <string name="customers_empty_title">Tu libreta de clientas</string>
     <string name="customers_empty_body">Cada clienta con sus compras, abonos y lo que debe, siempre al día.</string>
     <string name="inventory_title">Inventario</string>
-    <string name="inventory_empty_body">Existencias, entradas, salidas y alertas de piezas por agotarse.</string>
+    
     <string name="orders_title">Pedidos</string>
     <string name="orders_empty_body">Arma tu lista de pedido desde el catálogo y compártela por WhatsApp.</string>
     <string name="reports_title">Reportes</string>
@@ -59,4 +59,148 @@
     <string name="settings_appearance_dark">Oscuro</string>
     <string name="settings_text_size_title">Tamaño de letra</string>
     <string name="settings_text_size_body">La app usa el tamaño de letra de tu teléfono. Cámbialo en Ajustes del teléfono › Pantalla › Tamaño de fuente.</string>
+
+    <!-- Comunes -->
+    <string name="action_save">Guardar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_more">Más opciones</string>
+    <string name="action_clear">Borrar búsqueda</string>
+    <string name="action_apply">Aplicar</string>
+    <string name="action_increase">Sumar uno</string>
+    <string name="action_decrease">Restar uno</string>
+    <plurals name="units_count">
+        <item quantity="one">%d pieza en existencia</item>
+        <item quantity="other">%d piezas en existencia</item>
+    </plurals>
+
+    <!-- Inicio -->
+    <string name="home_section_business">Tu negocio</string>
+    <string name="home_section_inventory">Tu inventario</string>
+    <string name="home_stat_low">Por agotarse</string>
+    <string name="home_stat_low_help">Productos en su mínimo</string>
+    <string name="home_stat_out_help">Productos sin piezas</string>
+    <string name="home_step_available">Ya disponible</string>
+
+    <!-- Inventario -->
+    <string name="inventory_add_product">Agregar producto</string>
+    <string name="inventory_value_cost">Valor del inventario</string>
+    <string name="inventory_potential_profit">Ganancia posible</string>
+    <string name="inventory_value_sale">Si vendes todo: %1$s</string>
+    <plurals name="inventory_units_without_cost">
+        <item quantity="one">%d pieza no tiene costo capturado y no se cuenta en el valor del inventario.</item>
+        <item quantity="other">%d piezas no tienen costo capturado y no se cuentan en el valor del inventario.</item>
+    </plurals>
+    <string name="inventory_search_hint">Buscar por nombre, código o categoría</string>
+    <string name="filter_all">Todos</string>
+    <string name="filter_low">Por agotarse</string>
+    <string name="filter_out">Agotados</string>
+    <string name="inventory_empty_title">Tu inventario está vacío</string>
+    <string name="inventory_empty_message">Agrega las piezas que ya tienes. No necesitas capturar compras anteriores: solo cuántas tienes hoy.</string>
+    <string name="inventory_no_results_title">Sin resultados</string>
+    <string name="inventory_no_results_message">Prueba con otro nombre o código, o cambia el filtro.</string>
+
+    <!-- Ficha de producto -->
+    <string name="product_variants">Existencias</string>
+    <string name="product_history">Historial de movimientos</string>
+    <string name="product_history_empty">Todavía no hay movimientos.</string>
+    <string name="product_notes">Notas</string>
+    <string name="product_archive">Archivar producto</string>
+    <string name="product_archive_title">¿Archivar este producto?</string>
+    <string name="product_archive_message">Dejará de aparecer en tu inventario. Su historial se conserva.</string>
+    <string name="variant_cost_min">Costo %1$s · mínimo %2$d</string>
+    <string name="price_sale">Precio de venta</string>
+    <string name="price_public_was">Público: %1$s</string>
+    <string name="price_cost">Tu costo</string>
+    <string name="price_cost_missing">Sin capturar</string>
+    <string name="price_profit">Ganas por pieza</string>
+
+    <!-- Movimientos -->
+    <string name="movement_entry">Entrada</string>
+    <string name="movement_adjust">Ajustar</string>
+    <string name="movement_entry_title">Registrar entrada de mercancía</string>
+    <string name="movement_adjust_title">Ajustar existencias</string>
+    <string name="adjust_add">Sumar piezas</string>
+    <string name="adjust_subtract">Quitar piezas</string>
+    <string name="movement_current_stock">Hay %1$d</string>
+    <string name="movement_cost_label">Costo por pieza</string>
+    <string name="movement_cost_help">Lo que pagaste por cada pieza. Si cambia, la app promedia el costo.</string>
+    <string name="movement_reason">Motivo</string>
+    <string name="movement_unit_cost">%1$s c/u</string>
+    <string name="reason_count">Conteo físico</string>
+    <string name="reason_damaged">Pieza dañada</string>
+    <string name="reason_gift">Regalo o muestra</string>
+    <string name="reason_lost">Extravío</string>
+    <string name="movement_type_initial">Inventario inicial</string>
+    <string name="movement_type_purchase">Entrada de mercancía</string>
+    <string name="movement_type_order">Pedido recibido</string>
+    <string name="movement_type_sale">Venta</string>
+    <string name="movement_type_return">Devolución</string>
+    <string name="movement_type_adjustment">Ajuste</string>
+
+    <!-- Formulario de producto -->
+    <string name="editor_new_title">Nuevo producto</string>
+    <string name="editor_edit_title">Editar producto</string>
+    <string name="editor_photo">Foto del producto</string>
+    <string name="editor_gallery">Galería</string>
+    <string name="editor_camera">Tomar foto</string>
+    <string name="editor_section_general">Datos del producto</string>
+    <string name="editor_name">Nombre</string>
+    <string name="editor_name_help">Ejemplo: Collar cadena con cristales</string>
+    <string name="editor_code">Código del catálogo (opcional)</string>
+    <string name="editor_code_help">Ejemplo: 1026032L</string>
+    <string name="editor_brand">Marca</string>
+    <string name="editor_no_brand">Sin marca</string>
+    <string name="editor_category">Categoría</string>
+    <string name="editor_no_category">Sin categoría</string>
+    <string name="editor_new_category">Nueva categoría</string>
+    <string name="editor_category_name">Nombre de la categoría</string>
+    <string name="editor_description">Descripción (opcional)</string>
+    <string name="editor_section_prices">Precios</string>
+    <string name="editor_public_price">Precio público</string>
+    <string name="editor_discount_applied">%1$s: %2$s de descuento. El costo se calcula solo.</string>
+    <string name="editor_discount_missing">Elige tu nivel NICE en Más › Ajustes para calcular el costo automáticamente, o escríbelo abajo.</string>
+    <string name="editor_product_discount">Descuento solo para este producto (opcional)</string>
+    <string name="editor_product_discount_help">Úsalo si esta línea de producto tiene otro descuento.</string>
+    <string name="editor_cost">Tu costo por pieza</string>
+    <string name="editor_cost_auto">Calculado con tu descuento.</string>
+    <string name="editor_cost_manual">Escrito por ti.</string>
+    <string name="editor_use_suggested_cost">Usar costo calculado</string>
+    <string name="editor_sale_price">Tu precio de venta (opcional)</string>
+    <string name="editor_sale_price_help">Si lo dejas vacío se usa el precio público.</string>
+    <string name="editor_section_stock">Existencias</string>
+    <string name="editor_has_variants">Tiene tallas o variantes</string>
+    <string name="editor_has_variants_help">Por ejemplo anillos talla 6, 7 y 8.</string>
+    <string name="editor_variant_label">Talla o variante</string>
+    <string name="editor_variant_label_help">Ejemplo: 7, Dorado, 42 cm</string>
+    <string name="editor_add_variant">Agregar talla o variante</string>
+    <string name="editor_remove_variant">Quitar variante</string>
+    <string name="editor_initial_stock">Piezas que tienes hoy</string>
+    <string name="editor_current_stock">Piezas actuales</string>
+    <string name="editor_current_stock_help">Cámbialas con Entrada o Ajustar.</string>
+    <string name="editor_min_stock">Avisarme al quedar</string>
+    <string name="editor_min_stock_help">0 = sin aviso</string>
+    <string name="editor_notes">Notas (opcional)</string>
+
+    <!-- Errores -->
+    <string name="error_name_required">Escribe el nombre del producto.</string>
+    <string name="error_name_too_long">El nombre es demasiado largo.</string>
+    <string name="error_code_invalid">Usa solo letras, números o guiones, sin espacios.</string>
+    <string name="error_code_duplicate">Ya tienes un producto con este código en esta marca.</string>
+    <string name="error_money">Escribe un monto válido, por ejemplo 849 o 849.50.</string>
+    <string name="error_discount">Escribe un porcentaje entre 0 y 100.</string>
+    <string name="error_number">Escribe un número entero.</string>
+    <string name="error_variant_duplicate">Hay dos variantes con el mismo nombre.</string>
+    <plurals name="error_insufficient_stock">
+        <item quantity="one">Solo hay %1$d pieza; no se puede quitar más.</item>
+        <item quantity="other">Solo hay %1$d piezas; no se puede quitar más.</item>
+    </plurals>
+    <string name="error_reason_required">Indica el motivo del ajuste.</string>
+    <string name="error_zero_quantity">La cantidad debe ser mayor a cero.</string>
+
+    <!-- Ajustes: descuento -->
+    <string name="settings_discount_title">Mi descuento NICE</string>
+    <string name="settings_discount_body">Elige tu nivel para que la app calcule cuánto te cuesta cada pieza.</string>
+    <string name="settings_discount_custom">Otro descuento</string>
+    <string name="settings_discount_source">Fuente: Plan de carrera NICE (documento de 2018). El descuento puede variar por línea de producto; confirma tus condiciones vigentes.</string>
 </resources>

@@ -7,7 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.Insights
-import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,14 +29,14 @@ private data class MoreEntry(val title: Int, val subtitle: Int, val icon: ImageV
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MoreScreen(
-    onOpenInventory: () -> Unit,
+    onOpenCatalog: () -> Unit,
     onOpenOrders: () -> Unit,
     onOpenReports: () -> Unit,
     onOpenBackup: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val entries = listOf(
-        MoreEntry(R.string.inventory_title, R.string.inventory_empty_body, Icons.Outlined.Inventory2, onOpenInventory),
+        MoreEntry(R.string.nav_catalog, R.string.catalog_empty_body, Icons.Outlined.AutoStories, onOpenCatalog),
         MoreEntry(R.string.orders_title, R.string.orders_empty_body, Icons.Outlined.LocalShipping, onOpenOrders),
         MoreEntry(R.string.reports_title, R.string.reports_empty_body, Icons.Outlined.Insights, onOpenReports),
         MoreEntry(R.string.backup_title, R.string.backup_empty_body, Icons.Outlined.CloudUpload, onOpenBackup),

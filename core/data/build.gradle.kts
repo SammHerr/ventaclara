@@ -22,6 +22,8 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
+    // Los esquemas exportados se usan en las pruebas de migración.
+    sourceSets.getByName("test").assets.directories.add("$projectDir/schemas")
 }
 
 room {
@@ -37,6 +39,7 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.exifinterface)
     implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(libs.junit4)

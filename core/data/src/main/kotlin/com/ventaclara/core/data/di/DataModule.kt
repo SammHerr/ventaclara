@@ -8,6 +8,19 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import com.ventaclara.core.data.db.BrandDao
 import com.ventaclara.core.data.db.VentaClaraDatabase
+import com.ventaclara.core.data.repository.CatalogSetupRepositoryImpl
+import com.ventaclara.core.data.repository.Clock
+import com.ventaclara.core.data.repository.IdGenerator
+import com.ventaclara.core.data.repository.InventoryRepositoryImpl
+import com.ventaclara.core.data.repository.PricingRepositoryImpl
+import com.ventaclara.core.data.repository.ProductRepositoryImpl
+import com.ventaclara.core.data.repository.SystemClock
+import com.ventaclara.core.data.repository.UuidGenerator
+import com.ventaclara.core.domain.CatalogSetupRepository
+import com.ventaclara.core.domain.InventoryRepository
+import com.ventaclara.core.domain.PricingRepository
+import com.ventaclara.core.domain.ProductRepository
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -30,7 +43,24 @@ object DataModule {
     fun provideBrandDao(db: VentaClaraDatabase): BrandDao = db.brandDao()
 
     @Provides
+    fun provideCategoryDao(db: VentaClaraDatabase) = db.categoryDao()
+
+    @Provides
+    fun providePricingDao(db: VentaClaraDatabase) = db.pricingDao()
+
+    @Provides
     @Singleton
     fun providePreferencesDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
         PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("user_preferences") }
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositoryModule {
+    @Binds abstract fun clock(impl: SystemClock): Clock
+    @Binds abstract fun ids(impl: UuidGenerator): IdGenerator
+    @Binds @Singleton abstract fun catalogSetup(impl: CatalogSetupRepositoryImpl): CatalogSetupRepository
+    @Binds @Singleton abstract fun pricing(impl: PricingRepositoryImpl): PricingRepository
+    @Binds @Singleton abstract fun products(impl: ProductRepositoryImpl): ProductRepository
+    @Binds @Singleton abstract fun inventory(impl: InventoryRepositoryImpl): InventoryRepository
 }

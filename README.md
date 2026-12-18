@@ -4,9 +4,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versión del documento | 0.2 (Fase 0: base del proyecto) |
+| Versión del documento | 0.3 (Fase 1: productos e inventario) |
 | Fecha | 2026-12-18 |
-| Estado | **Fase 0 terminada:** proyecto Android compila, navegación y tema listos, 14 pruebas en verde. |
+| Estado | **Fase 1 terminada:** productos, variantes, fotos, inventario con movimientos y descuentos NICE por nivel. Pruebas en verde. |
 | Plataforma inicial | Android (teléfonos y tabletas) |
 | Marca inicial | NICE (joyería y accesorios, México) |
 
@@ -143,7 +143,21 @@ El recorte de fotos con un método simple (asignar cada píxel no blanco a la et
 
 ### 5.5 Audios de WhatsApp
 
-Los dos audios (1 min 17 s y 1 min 52 s) **no han podido escucharse**: el entorno de trabajo no tiene un programa de transcripción instalado. Los requerimientos marcados como *(audio)* provienen de la descripción que hizo el usuario de su contenido, no del audio directo. **Pendiente:** obtener la transcripción y revisar este documento (sección 26).
+Los dos audios (1 min 17 s y 1 min 52 s) no se transcribieron. El usuario confirmó (2026-12-18) que **ya no hace falta**: los requerimientos escritos cubren lo necesario. Los marcados como *(audio)* provienen de su descripción.
+
+### 5.6 Plan de carrera NICE (documento "AÑO 2018", vigencia 2017)
+
+Fuente de la tabla de descuentos por nivel, compartida por el usuario:
+
+| Nivel | Descuento | Requisito resumido |
+|---|---|---|
+| Empresario | 25 % | Inscripción con kit |
+| Cobre | 30 % | 700 puntos |
+| Bronce | 35 % | 1,000 puntos |
+| Plata | 40 % | 2,000 puntos |
+| Oro (y Oro Ejecutivo, Senior, Master, Diamante, Diamante Master) | 45 % | 3,000 puntos personales en 1–2 meses o por líneas de grupo |
+
+El documento aclara que *"el descuento aplicable dependerá de cada línea de producto"* y describe reembolsos por diferencial y descuentos por red (1–5 %). Por eso la app carga estos niveles como **valores editables** con su fuente visible, permite "Otro descuento" y un descuento propio por producto. Los reembolsos y descuentos de red no se modelan (no afectan el costo de una pieza).
 
 ## 6. Requerimientos funcionales
 
@@ -229,7 +243,7 @@ Prioridad: **M** = MVP, **P** = posterior.
 ### RF-GAN Descuentos y ganancias
 | ID | Requerimiento | Prio |
 |---|---|---|
-| GAN-01 | Reglas de descuento configurables por marca (y opcionalmente por categoría, nivel o periodo) | M |
+| GAN-01 | Reglas de descuento configurables por marca y nivel (✅ F1), por producto (✅ F1), por periodo (P) | M |
 | GAN-02 | Costo real editable al recibir mercancía (prevalece sobre la regla) | M |
 | GAN-03 | Ganancia por producto, por venta y acumulada | M |
 | GAN-04 | Valor del inventario al costo y valor potencial de venta | M |
@@ -298,14 +312,14 @@ Las vendedoras objetivo usan mayoritariamente Android en México, por lo que emp
 | Trabajo en segundo plano | **WorkManager** | Importación de PDF, respaldos automáticos, recordatorios; sobrevive a cierres de la app |
 | PDF: render | **`android.graphics.pdf.PdfRenderer`** (sistema) | Sin dependencias, convierte páginas a imagen para recortar fotos |
 | PDF: texto con coordenadas | **PdfBox-Android** (puerto de Apache PDFBox) | Texto con posición en todas las versiones de Android. En Android 15+ se evaluará la API nativa de texto de `PdfRenderer` ([PdfPageTextContent](https://developer.android.com/reference/android/graphics/pdf/content/PdfPageTextContent)) para reducir tamaño |
-| Imágenes | **Coil** (carga y caché) + compresión **WebP** | Ligero, integrado con Compose |
+| Imágenes | **Coil** (carga y caché) + compresión **JPEG** a 1280 px | Ligero, integrado con Compose |
 | Cámara / galería | **Photo Picker** del sistema + `TakePicture` (ActivityResult) | No requiere permisos de almacenamiento ni cámara propia; menos código. CameraX solo si se agrega escaneo de códigos |
 | Gráficas | **Vico** | Gráficas nativas para Compose |
 | Serialización | **kotlinx.serialization** | Formato de respaldo (JSON versionado) |
 | Seguridad | **Android Keystore**, **BiometricPrompt** | Cifrado de respaldos y bloqueo opcional de la app |
 | Calidad | **ktlint/Detekt**, **GitHub Actions** | Estilo uniforme y compilación/pruebas automáticas en cada cambio |
 
-#### Versiones fijadas (Fase 0, diciembre 2026)
+#### Versiones fijadas (Fase 1, diciembre 2026)
 
 Todas viven en [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
 
@@ -322,9 +336,11 @@ Todas viven en [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
 | Hilt | 2.61 (+ hilt-lifecycle-viewmodel-compose 1.4.0) | |
 | DataStore | 1.3.0 | |
 | Coroutines / Serialization | 1.11.0 / 1.13.0 | |
-| Pruebas | JUnit 6.1.3 (dominio), JUnit 4 + Robolectric 4.18.1 (Android), Truth 1.4.5 | |
+| Coil | 3.7.0 (`coil-compose`) | Fase 1: fotos de productos |
+| ExifInterface | 1.4.2 | Fase 1: corregir la rotación de fotos de cámara |
+| Pruebas | JUnit 6.1.3 (dominio), JUnit 4 + Robolectric 4.18.1 (Android), Truth 1.4.5, Hilt testing 2.61 | Hilt testing desde Fase 1 (UI de punta a punta con base de datos en memoria) |
 
-Se agregarán cuando su fase lo requiera (no antes, para no cargar dependencias sin uso): Coil, PdfBox-Android, WorkManager, Vico, BiometricPrompt.
+Se agregarán cuando su fase lo requiera (no antes, para no cargar dependencias sin uso): PdfBox-Android, WorkManager, Vico, BiometricPrompt.
 
 ## 9. Arquitectura
 
@@ -455,6 +471,8 @@ ventaclara/
 ├── gradle/libs.versions.toml         ✅ versiones de dependencias
 ├── docs/
 │   ├── screenshots/                  ✅ capturas de la app
+│   ├── paleta.png                    ✅ paleta de colores con todos los tonos
+│   ├── COMO_EJECUTAR.md              ✅ guía paso a paso para Android Studio
 │   └── productos-extraidos-prototipo.csv ✅ 146 productos extraídos en la Etapa 0
 ├── tools/catalog-prototype/          ✅ prototipo Python del extractor (referencia)
 ├── app/                              ✅ Android: UI, navegación, DI
@@ -462,14 +480,14 @@ ventaclara/
 │       ├── MainActivity.kt, VentaClaraApplication.kt
 │       ├── navigation/               ✅ rutas tipadas y barra/riel adaptable
 │       └── feature/
-│           ├── home/                 ✅ tablero
-│           ├── more/  settings/      ✅ menú "Más" y Ajustes (apariencia)
-│           ├── common/               ✅ pantalla "Próximamente"
-│           └── products/ inventory/ customers/ sales/ payments/
-│               catalog/ orders/ reports/ backup/   ⏳
+│           ├── home/                 ✅ tablero con bloques de color
+│           ├── inventory/            ✅ lista, ficha, editor de producto, movimientos
+│           ├── more/  settings/      ✅ menú "Más", Ajustes (apariencia, mi descuento NICE)
+│           ├── common/               ✅ formato, foto de producto, campos, "Próximamente"
+│           └── customers/ sales/ payments/ catalog/ orders/ reports/ backup/   ⏳
 ├── core/
-│   ├── domain/                       ✅ Kotlin puro: Money (+ pruebas) · ⏳ casos de uso
-│   ├── data/                         ✅ Room (tabla brand + NICE precargada), DataStore, Hilt
+│   ├── domain/                       ✅ Kotlin puro: Money, precios/descuentos, productos, inventario, interfaces de repositorio
+│   ├── data/                         ✅ Room v2 (marcas, categorías, niveles, productos, variantes, movimientos), fotos, repositorios, Hilt
 │   │   └── schemas/                  ✅ esquemas de la base por versión
 │   └── designsystem/                 ✅ paleta, tipografía, formas, componentes
 └── catalog-import/                   ⏳ Fase 4: motor de importación de PDF
@@ -485,8 +503,11 @@ Tarjetas grandes: **Por cobrar**, **Vendido este mes**, **Ganancia del mes**, **
 ### 12.2 Catálogos
 Lista de ediciones (portada, fecha, número de productos, pendientes de revisión) → vista por páginas o cuadrícula → ficha del artículo con foto, código, medida, precio y página → acciones *Agregar a inventario* / *Agregar a pedido* / *Vender*. Selección múltiple con cantidades.
 
-### 12.3 Productos e inventario
-Cuadrícula con foto y existencias; filtros por marca, categoría, agotados, bajos. Ficha con variantes, historial de movimientos, ganancia esperada. Asistente de **inventario inicial**: elegir del catálogo o capturar rápido, indicar cantidad y costo (o "costo desconocido").
+### 12.3 Productos e inventario ✅ (Fase 1)
+- **Inventario:** bloques de resumen (valor al costo, por agotarse, agotados), búsqueda por nombre o código sin importar acentos, filtros *Todos / Por agotarse / Agotados*, tarjetas con foto, precio y estado.
+- **Ficha:** foto grande, bloques de precio, costo y ganancia por pieza, existencias por variante (talla/color), historial de movimientos, botones **Entrada** y **Ajustar** (hoja inferior con −/+ y motivo), archivar.
+- **Editor:** foto de galería o cámara (se reduce a 1280 px y se corrige la rotación), nombre, código, marca, categoría (con alta rápida), precio público, costo sugerido según tu nivel NICE (editable), variantes opcionales, cantidad inicial y mínimo para aviso.
+- **Inventario inicial:** la cantidad capturada al crear se registra como movimiento *Inventario inicial*; después solo cambia con movimientos (nunca se edita el número directo).
 
 ### 12.4 Pedidos
 Una lista activa "Por pedir" siempre disponible. Ver flujo en sección 13.4.
@@ -638,14 +659,14 @@ En el teléfono, en un `Worker` de WorkManager con notificación de progreso, p�
 | Concepto | Origen |
 |---|---|
 | **Precio público** | Catálogo (o captura manual) |
-| **Descuento de la vendedora** | Regla configurable de la marca (pendiente de datos de NICE) |
+| **Descuento de la vendedora** | Nivel del plan de carrera (sección 5.6), "otro descuento" propio, o descuento por producto |
 | **Costo de adquisición** | Calculado por la regla **o** capturado real al recibir mercancía (prevalece el real) |
 | **Precio de venta** | Por defecto el público; editable por producto y por venta |
 | **Ganancia** | Precio de venta cobrado − descuento a la clienta − costo |
 
 ### 15.2 Reglas de precio flexibles (sin datos inventados)
 
-Los catálogos analizados **no incluyen** tabla de descuentos ni factores para la vendedora. La app se entrega con NICE **sin regla de descuento cargada**; la vendedora (o una actualización) la captura. Tipos soportados por el motor (patrón Strategy):
+Los catálogos no incluyen descuentos; la tabla viene del **plan de carrera NICE 2018** (sección 5.6), cargada como niveles editables con su fuente. Implementado en Fase 1 (prioridad de mayor a menor): **descuento propio del producto → "otro descuento" de la vendedora → nivel elegido**. Si no hay ninguno, el costo se captura a mano. El costo sugerido es `público × (1 − descuento)`; el costo real de cada entrada actualiza el **costo promedio ponderado** de la variante. Tipos previstos para otras marcas (patrón Strategy):
 
 | Tipo | Ejemplo de uso |
 |---|---|
@@ -714,7 +735,7 @@ stateDiagram-v2
 
 Principios para usuarias acostumbradas a la libreta:
 
-- **Navegación inferior con 5 secciones:** Inicio · Catálogo · Ventas · Clientas · Más (Inventario, Pedidos, Reportes, Ajustes, Respaldo).
+- **Navegación inferior con 5 secciones:** Inicio · Inventario · Ventas · Clientas · Más (Catálogos, Pedidos, Reportes, Respaldo, Ajustes) (ADR-019).
 - **Botón flotante "+"** contextual: nueva venta, abono, producto.
 - **Lenguaje de la libreta:** "Debe", "Abonó", "Pagado", "Por pedir"; nada de "transacción" o "registro".
 - **Saldos con color y texto** (no solo color): rojo "Debe $800", verde "Pagado".
@@ -742,6 +763,19 @@ Principios para usuarias acostumbradas a la libreta:
 - El estado de dinero siempre combina **color + ícono + texto** (`BalanceBadge`), nunca solo color.
 - Modo claro, oscuro o "igual que el teléfono", elegible en Ajustes.
 
+**Bloques de color (`Tone`).** Cada sección de información (ventas, ganancias, por cobrar, inventario…) vive en un cuadro con fondo de color de la paleta, ícono en círculo de acento y texto con contraste AA. El tono depende del significado, no de la pantalla, para que la vendedora aprenda los colores:
+
+| Tono | Significado | Fondo claro | Texto | Acento | Fondo oscuro |
+|---|---|---|---|---|---|
+| Ciruela | Por cobrar | `#FFD7F0` | `#33002B` | `#7B3F6E` | `#622858` |
+| Oro | Ventas, descuentos | `#FFDEA6` | `#271900` | `#7A5A1E` | `#5D4208` |
+| Verde azulado | Ganancias | `#A6F2DD` | `#00201A` | `#1F6A5B` | `#005143` |
+| Lavanda | Valor de inventario, costo | `#ECDCFF` | `#25005A` | `#6B4FA0` | `#4A3577` |
+| Durazno | Por agotarse | `#FFDBCC` | `#351000` | `#9A4521` | `#7A2F0B` |
+| Rosa | Agotados, pérdidas | `#FFDAD6` | `#410002` | `#BA1A1A` | `#93000A` |
+
+Paleta completa en imagen: [docs/paleta.png](docs/paleta.png). El encabezado de Inicio usa un degradado ciruela → oro (`HeroCard`).
+
 ### 17.2 Tamaño de letra (responsivo)
 
 - Todo texto usa `sp` y la escala tipográfica de Material 3: respeta el tamaño de letra del teléfono, de pequeño a ×2.
@@ -751,11 +785,17 @@ Principios para usuarias acostumbradas a la libreta:
 - Única excepción: las etiquetas de la barra inferior crecen hasta ×1.3; con más, cinco etiquetas no caben y se cortarían (ADR-015).
 - Pruebas automáticas navegan toda la app con letra ×2.
 
-| Letra normal | Letra ×2 | Modo oscuro |
+| Inicio | Inicio, letra ×2 | Modo oscuro |
 |---|---|---|
-| ![Inicio](docs/screenshots/home_1x.jpg) | ![Inicio letra grande](docs/screenshots/home_2x.jpg) | ![Inicio oscuro](docs/screenshots/home_dark.jpg) |
+| ![Inicio](docs/screenshots/home.jpg) | ![Inicio letra grande](docs/screenshots/home_big.jpg) | ![Inicio oscuro](docs/screenshots/home_dark.jpg) |
 
-![Tableta](docs/screenshots/tablet.jpg)
+| Inventario | Inventario, letra ×2 | Ficha del producto |
+|---|---|---|
+| ![Inventario](docs/screenshots/inventory.jpg) | ![Inventario letra grande](docs/screenshots/inventory_big.jpg) | ![Ficha](docs/screenshots/detail.jpg) |
+
+| Nuevo producto | Mi descuento NICE |
+|---|---|
+| ![Editor](docs/screenshots/editor.jpg) | ![Ajustes](docs/screenshots/settings.jpg) |
 - Se validarán prototipos con al menos una vendedora real antes de cerrar cada fase.
 
 ## 18. Seguridad, respaldo y confiabilidad
@@ -876,11 +916,15 @@ gantt
 - Teléfono con Android 8.0+ o emulador
 - Git
 
-**Abrir y ejecutar en Android Studio**
+**Abrir y ejecutar en Android Studio** (guía detallada con capturas de menús y problemas comunes: [docs/COMO_EJECUTAR.md](docs/COMO_EJECUTAR.md))
 
-1. *File › Open* y elegir la carpeta del proyecto (la que contiene `settings.gradle.kts`).
-2. Esperar la sincronización de Gradle (la primera vez descarga dependencias).
-3. Elegir el dispositivo y pulsar **Run ▶** (configuración `app`).
+1. *File › Open* y elegir la carpeta del proyecto (la que contiene `settings.gradle.kts`); aceptar *Trust Project*.
+2. Esperar la sincronización de Gradle (la primera vez descarga dependencias, 5–15 min).
+3. Si aparece *"Failed to find target android-37.2"*, pulsar **Install missing SDK package(s)** (o *Tools › SDK Manager* › Android 37.2).
+4. Conectar el teléfono con depuración USB activada (o crear un emulador en *Device Manager*).
+5. Elegir el dispositivo y pulsar **Run ▶** (configuración `app`).
+
+Recomendación: no compilar dentro de una carpeta sincronizada por OneDrive (bloquea archivos generados); copiar el proyecto a, por ejemplo, `C:\Proyectos\Inventario`.
 
 **Línea de comandos**
 
@@ -905,12 +949,14 @@ python tools/catalog-prototype/extract.py CATALOGO.pdf carpeta_salida 3,4,5
 | Elemento | Estado |
 |---|---|
 | Análisis de catálogos | ✅ Terminado |
-| Análisis de audios | ⏳ Pendiente de transcripción |
+| Análisis de audios | ✅ No necesario (confirmado por el usuario) |
+| Tabla de descuentos NICE | ✅ Plan de carrera 2018 cargado como niveles editables |
 | Requerimientos, arquitectura, modelo de datos, plan | ✅ Documentados |
 | Prototipo de extracción (Python) | ✅ Texto: 142/146 completos; fotos: prueba de concepto |
 | **Fase 0: base del proyecto** | ✅ **Terminada** (2026-12-18) |
 | Repositorio en GitHub | ⏳ Pendiente de crear por el usuario (ver Próximos pasos) |
-| Fase 1: productos e inventario | ⏳ Siguiente |
+| **Fase 1: productos e inventario** | ✅ **Terminada** (2026-12-18) |
+| Fase 2: clientas, ventas y abonos | ⏳ Siguiente |
 
 ### Funcionalidades implementadas (Fase 0)
 
@@ -926,15 +972,27 @@ python tools/catalog-prototype/extract.py CATALOGO.pdf carpeta_salida 3,4,5
 - **14 pruebas automáticas en verde:** 9 de `Money` (incluye 5,000 repartos aleatorios), 3 de Room, 2 de navegación con letra normal y ×2. Lint sin errores.
 - CI en GitHub Actions: pruebas, lint y APK descargable en cada cambio.
 
+### Funcionalidades implementadas (Fase 1)
+
+- **Productos:** alta y edición con foto (galería o cámara), código validado y único por marca, categoría (9 base + nuevas), precio público, costo, variantes de talla/color o "Única", archivado sin borrar historial.
+- **Inventario como libro de movimientos:** inventario inicial, entrada por compra, ajustes con motivo (dañado, extraviado, regalo, conteo), sin permitir existencias negativas; existencia guardada en caché y verificable contra la suma de movimientos.
+- **Costos y ganancia:** costo sugerido con el descuento de tu nivel NICE, costo promedio ponderado en cada entrada, ganancia por pieza y ganancia potencial del inventario.
+- **Inventario:** valor al costo y al público, avisos de "por agotarse" (mínimo por variante) y "agotado", búsqueda sin acentos por nombre o código, filtros.
+- **Ajustes › Mi descuento NICE:** elegir nivel del plan de carrera o capturar otro porcentaje.
+- **Diseño:** bloques de color por significado (`Tone`), encabezado con degradado, `StockBadge`, cuadrículas que pasan a una columna con letra grande (`ResponsiveTiles`).
+- **Base de datos v2** con migración automática desde v1 probada (`MigrationTest`) y datos semilla (niveles NICE y categorías).
+- **40 pruebas automáticas en verde** y lint sin errores (solo avisos intencionales de la versión de Kotlin, ADR-013).
+- **Pruebas:** dominio (dinero, precios, validación de producto y movimientos, texto), Room y repositorios (alta, códigos duplicados, movimientos, costo promedio, migración) y UI de punta a punta con Robolectric (crear producto con 3 piezas y verlo en su ficha). Una prueba de UI encontró y corrigió un error real: el campo cantidad venía con "0" y al escribir "3" quedaba "30".
+
 ### Funcionalidades pendientes
-Todas las de las secciones 6 y 20 desde la Fase 1, según el plan de la sección 23.
+Desde la Fase 2 (clientas, ventas, abonos), según el plan de la sección 23.
 
 ## 26. Limitaciones conocidas e información pendiente
 
 **Información que falta (no se inventó):**
 
-1. **Contenido de los audios:** proceso exacto de pedido de la vendedora (a quién se envía, en qué formato, cada cuánto, cómo se confirman disponibles/no disponibles, cómo se paga a NICE).
-2. **Condiciones comerciales de NICE:** porcentaje(s) de descuento o factor, si depende del monto del pedido, nivel de la vendedora o promociones; costos de envío; inscripción ($550 se menciona como "Inicia tu negocio", no como regla de costo).
+1. **Proceso de pedido** (a quién se envía, formato, frecuencia, cómo se paga a NICE): se resolverá al llegar a la Fase 5 con el flujo descrito en la sección 13.4.
+2. **Vigencia del plan de carrera:** el documento es de 2018; si NICE cambió porcentajes, basta editarlos en Ajustes. Tampoco se conocen descuentos distintos por línea de producto (se cubren con el descuento por producto) ni costos de envío.
 3. **Significado del sufijo `L`** en los códigos (¿línea, lote, liquidación?).
 4. **Cómo se identifican tallas al pedir** (¿el código lleva la talla? ¿se indica aparte?).
 5. ¿La vendedora usa **número de clienta** en su libreta? ¿Qué forma de pago usan sus clientas (efectivo, transferencia)?
@@ -951,9 +1009,9 @@ Todas las de las secciones 6 y 20 desde la Fase 1, según el plan de la sección
 ## 27. Próximos pasos
 
 1. **Crear el repositorio privado `ventaclara` en GitHub** y conectarlo al proyecto para subir el historial.
-2. Recibir la transcripción de los audios y ajustar requerimientos de pedidos (RF-PED).
-3. Resolver las preguntas de la sección 26.
-4. **Fase 1:** categorías, productos con variantes y foto, inventario inicial, movimientos, agotados y valor de inventario.
+2. Probar la Fase 1 en el teléfono con productos reales ([docs/COMO_EJECUTAR.md](docs/COMO_EJECUTAR.md)).
+3. Resolver las preguntas de la sección 26 (sufijo `L`, tallas).
+4. **Fase 2:** clientas, ventas de contado y crédito, abonos individuales y generales, tablero con ventas, ganancias y por cobrar reales.
 
 ## 28. Registro de decisiones (ADR)
 
@@ -968,7 +1026,7 @@ Todas las de las secciones 6 y 20 desde la Fase 1, según el plan de la sección
 | 007 | Abonos mediante asignaciones a líneas; estrategia proporcional por defecto con vista previa editable | Un solo modelo para abono individual y general; justo ante devoluciones |
 | 008 | Extracción por texto con coordenadas en el teléfono, foto por recorte de página renderizada | Los PDF tienen capa de texto; las imágenes no están separadas por producto |
 | 009 | Parsers de catálogo como plugins con perfiles por marca | Agregar marcas sin tocar el núcleo |
-| 010 | Reglas de descuento configurables y vacías para NICE | No inventar condiciones comerciales |
+| 010 | Reglas de descuento configurables por marca | No inventar condiciones comerciales (ver 020) |
 | 011 | Respaldo cifrado con contraseña en archivo portátil; sin SQLCipher en v1 | Protección suficiente con menor complejidad |
 | 012 | Pocos módulos Gradle al inicio | Evitar complejidad innecesaria; separar cuando haga falta |
 | 013 | Kotlin fijado en 2.4.21 | Hilt 2.61 falla con metadatos de Kotlin 2.5 ("maximum supported version is 2.4.0"). Subir cuando Hilt lo soporte |
@@ -977,4 +1035,8 @@ Todas las de las secciones 6 y 20 desde la Fase 1, según el plan de la sección
 | 016 | Sin colores dinámicos (Material You) | Identidad visual y contraste verificados iguales en todos los teléfonos |
 | 017 | Respaldo automático de Android desactivado | Los datos sensibles se respaldan con el respaldo cifrado propio (Fase 3), restaurable en cualquier teléfono y bajo control de la vendedora |
 | 018 | Dependencias se agregan en la fase que las usa | Evitar peso y mantenimiento de librerías sin uso |
-
+| 019 | Pestaña **Inventario** en la barra inferior; **Catálogos** pasa a "Más" | El inventario se usa a diario desde la Fase 1; el catálogo llega en la Fase 4 y se consulta menos |
+| 020 | Niveles NICE del plan de carrera 2018 precargados como valores **editables**, con fuente visible | Datos reales entregados por el usuario, pero de 2018 y "según línea de producto": la vendedora debe poder corregirlos |
+| 021 | Existencia guardada en caché en `variant.stock` y actualizada en la misma transacción que el movimiento | Listas rápidas sin sumar el historial; `countInconsistentVariants` verifica que caché y movimientos coincidan |
+| 022 | Fotos copiadas a almacenamiento interno, reducidas a 1280 px JPEG | La foto no se pierde si se borra de la galería y entra en el respaldo (Fase 3) sin pesar demasiado |
+| 023 | Bloques de color (`Tone`) asignados por significado | Pedido del usuario: cada sección en un cuadro de color de la paleta; el mismo color significa siempre lo mismo |

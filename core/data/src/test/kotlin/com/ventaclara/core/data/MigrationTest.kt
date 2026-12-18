@@ -1,0 +1,45 @@
+package com.ventaclara.core.data
+
+import androidx.room.testing.MigrationTestHelper
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
+import androidx.test.platform.app.InstrumentationRegistry
+import com.google.common.truth.Truth.assertThat
+import com.ventaclara.core.data.db.VentaClaraDatabase
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** Una actualización de la app jamás debe perder datos: se prueba cada migración. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class MigrationTest {
+
+    @get:Rule
+    val helper = MigrationTestHelper(
+        InstrumentationRegistry.getInstrumentation(),
+        VentaClaraDatabase::class.java,
+        emptyList(),
+        FrameworkSQLiteOpenHelperFactory(),
+    )
+
+    @Test
+    fun `de v1 a v2 conserva marcas y carga niveles y categorias`() {
+        helper.createDatabase(DB, 1).apply {
+            execSQL(
+                "INSERT INTO brand (id, name, code_pattern, created_at, updated_at) VALUES " +
+                    "('brand-nice','NICE','^x$',1,1), ('brand-otra','Otra marca',NULL,1,1)",
+            )
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(DB, 2, true)
+        db.query("SELECT COUNT(*) FROM brand").use { it.moveToFirst(); assertThat(it.getInt(0)).isEqualTo(2) }
+        db.query("SELECT COUNT(*) FROM discount_tier WHERE brand_id='brand-nice'").use {
+            it.moveToFirst(); assertThat(it.getInt(0)).isEqualTo(5)
+        }
+        db.query("SELECT COUNT(*) FROM category").use { it.moveToFirst(); assertThat(it.getInt(0)).isGreaterThan(0) }
+    }
+
+    private companion object { const val DB = "migration-test" }
+}

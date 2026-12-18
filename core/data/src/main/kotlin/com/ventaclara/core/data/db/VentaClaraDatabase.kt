@@ -1,7 +1,9 @@
 package com.ventaclara.core.data.db
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.migration.AutoMigrationSpec
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
@@ -11,32 +13,49 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * 1. Subir [version] y agregar una migración (o `AutoMigration`) probada.
  * 2. Nunca usar `fallbackToDestructiveMigration`: una actualización jamás debe borrar datos.
  * 3. Confirmar el JSON nuevo de `core/data/schemas/` en Git.
+ *
+ * Historial: v1 (Fase 0) marcas · v2 (Fase 1) categorías, niveles de descuento,
+ * productos, variantes y movimientos de inventario.
  */
 @Database(
-    entities = [BrandEntity::class],
-    version = 1,
+    entities = [
+        BrandEntity::class,
+        CategoryEntity::class,
+        DiscountTierEntity::class,
+        SellerBrandSettingsEntity::class,
+        ProductEntity::class,
+        VariantEntity::class,
+        InventoryMovementEntity::class,
+    ],
+    version = 2,
     exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2, spec = VentaClaraDatabase.Migration1To2::class)],
 )
 abstract class VentaClaraDatabase : RoomDatabase() {
     abstract fun brandDao(): BrandDao
+    abstract fun categoryDao(): CategoryDao
+    abstract fun pricingDao(): PricingDao
+    abstract fun productDao(): ProductDao
+    abstract fun variantDao(): VariantDao
+    abstract fun movementDao(): MovementDao
+
+    /** Al pasar de v1 a v2 se cargan los niveles de NICE y las categorías base. */
+    class Migration1To2 : AutoMigrationSpec {
+        override fun onPostMigrate(db: SupportSQLiteDatabase) {
+            SeedData.seedV2(db)
+        }
+    }
 
     companion object {
         const val NAME = "ventaclara.db"
-
-        /** Identificador fijo de NICE para que sea el mismo en todos los teléfonos. */
-        const val NICE_BRAND_ID = "brand-nice"
-
-        /** Formato observado en los catálogos 1026 y 1126: 6-7 dígitos y "L" opcional. */
-        const val NICE_CODE_PATTERN = "^\\d{6,7}L?$"
+        const val NICE_BRAND_ID = SeedData.NICE_BRAND_ID
+        const val NICE_CODE_PATTERN = SeedData.NICE_CODE_PATTERN
 
         /** Datos iniciales: se ejecuta solo al crear la base por primera vez. */
         val seedCallback = object : Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
-                val now = System.currentTimeMillis()
-                db.execSQL(
-                    "INSERT OR IGNORE INTO brand (id, name, code_pattern, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
-                    arrayOf<Any>(NICE_BRAND_ID, "NICE", NICE_CODE_PATTERN, now, now),
-                )
+                SeedData.seedV1(db)
+                SeedData.seedV2(db)
             }
         }
     }
