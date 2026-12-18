@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="plum">#FF7B3F6E</color>
+    <color name="plum_container">#FFFFD7F0</color>
+    <color name="gold">#FFEBC17A</color>
+    <color name="surface">#FFFFF8F9</color>
+    <color name="surface_dark">#FF171215</color>
+</resources>

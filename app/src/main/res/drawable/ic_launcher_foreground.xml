@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gema estilizada (joyería) sobre fondo ciruela. Zona segura: 66dp centrales. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Corona de la gema -->
+    <path android:fillColor="@color/gold" android:pathData="M38,42 L46,34 L62,34 L70,42 Z" />
+    <!-- Pabellón -->
+    <path android:fillColor="@color/plum_container" android:pathData="M38,42 L70,42 L54,74 Z" />
+    <!-- Facetas -->
+    <path android:fillColor="@color/gold" android:fillAlpha="0.55" android:pathData="M46,42 L54,74 L62,42 Z" />
+    <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.35" android:pathData="M46,34 L50,42 L54,34 Z" />
+</vector>

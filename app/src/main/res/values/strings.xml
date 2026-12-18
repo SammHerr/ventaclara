@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VentaClara</string>
+
+    <!-- Navegación principal -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_catalog">Catálogo</string>
+    <string name="nav_sales">Ventas</string>
+    <string name="nav_customers">Clientas</string>
+    <string name="nav_more">Más</string>
+    <string name="navigate_back">Regresar</string>
+
+    <!-- Inicio -->
+    <string name="home_greeting">¡Hola!</string>
+    <string name="home_subtitle">Este es el resumen de tu negocio.</string>
+    <string name="home_section_summary">Resumen</string>
+    <string name="home_stat_receivable">Por cobrar</string>
+    <string name="home_stat_sold_month">Vendido este mes</string>
+    <string name="home_stat_profit_month">Ganancia del mes</string>
+    <string name="home_stat_out_of_stock">Agotados</string>
+    <string name="home_stat_no_data">Sin datos todavía</string>
+    <string name="home_stat_empty_value">—</string>
+    <string name="home_section_getting_started">Primeros pasos</string>
+    <string name="home_step_inventory_title">Registra tu inventario</string>
+    <string name="home_step_inventory_body">Anota las piezas que ya tienes, con su foto y precio.</string>
+    <string name="home_step_customers_title">Pasa tu libreta de clientas</string>
+    <string name="home_step_customers_body">Registra a tus clientas y lo que te deben hoy.</string>
+    <string name="home_step_catalog_title">Importa tu catálogo NICE</string>
+    <string name="home_step_catalog_body">Sube el PDF y la app reconoce códigos, precios y fotos.</string>
+    <string name="coming_soon_phase">Próximamente · Fase %1$d</string>
+
+    <!-- Secciones en construcción -->
+    <string name="catalog_empty_title">Tus catálogos digitales</string>
+    <string name="catalog_empty_body">Aquí podrás importar los catálogos PDF, buscar productos por código y armar pedidos.</string>
+    <string name="sales_empty_title">Tus ventas</string>
+    <string name="sales_empty_body">Registra ventas de contado o a crédito; el inventario se descuenta solo.</string>
+    <string name="customers_empty_title">Tu libreta de clientas</string>
+    <string name="customers_empty_body">Cada clienta con sus compras, abonos y lo que debe, siempre al día.</string>
+    <string name="inventory_title">Inventario</string>
+    <string name="inventory_empty_body">Existencias, entradas, salidas y alertas de piezas por agotarse.</string>
+    <string name="orders_title">Pedidos</string>
+    <string name="orders_empty_body">Arma tu lista de pedido desde el catálogo y compártela por WhatsApp.</string>
+    <string name="reports_title">Reportes</string>
+    <string name="reports_empty_body">Ventas, cobranza y ganancias por día, semana, mes y año.</string>
+    <string name="backup_title">Respaldo</string>
+    <string name="backup_empty_body">Guarda una copia cifrada de tu información para no perderla si cambias de teléfono.</string>
+
+    <!-- Más -->
+    <string name="more_title">Más opciones</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_subtitle">Apariencia y preferencias</string>
+    <string name="about_title">Acerca de</string>
+    <string name="about_body">VentaClara %1$s · Tu libreta digital de ventas por catálogo.</string>
+
+    <!-- Ajustes -->
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_appearance_system">Igual que el teléfono</string>
+    <string name="settings_appearance_light">Claro</string>
+    <string name="settings_appearance_dark">Oscuro</string>
+    <string name="settings_text_size_title">Tamaño de letra</string>
+    <string name="settings_text_size_body">La app usa el tamaño de letra de tu teléfono. Cámbialo en Ajustes del teléfono › Pantalla › Tamaño de fuente.</string>
+</resources>
